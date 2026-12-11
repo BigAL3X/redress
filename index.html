@@ -423,7 +423,7 @@ function questions(){
 function letter(){
   const o=org(),y=me(),nd=parse(o.date),sent=parse(S.sent),due=sent?plusMonth(sent):null,Q=questions();
   if(S.kind==='chase'){
-    return{to:o.email,sub:`Overdue subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`,body:`Dear Data Protection Officer,\n\nOn ${nice(sent)} I made a subject access request under Article 15 of the UK GDPR, from the email address registered to my ${o.short} account, about the data incident you told me about${nd?' on '+nice(nd):''}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nThe one-month deadline for your response was ${nice(due)}. I have not received a full response, and you have not told me of any extension.\n\nPlease send everything I asked for within 7 days. If I do not hear from you by then, I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`}}
+    return{to:o.email,sub:`Overdue subject access request - ${y.n} - ${o.ref} ${y.r}`,body:`Dear Data Protection Officer,\n\nOn ${nice(sent)} I made a subject access request under Article 15 of the UK GDPR, from the email address registered to my ${o.short} account, about the data incident you told me about${nd?' on '+nice(nd):''}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nThe one-month deadline for your response was ${nice(due)}. I have not received a full response, and you have not told me of any extension.\n\nPlease send everything I asked for within 7 days. If I do not hear from you by then, I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`}}
   const q=['taken','acc','time','how','full'].filter(k=>S.asks.has(k)).map(k=>Q[k]);
   const notice=nd||o.title?`I received your email${nd?' of '+nice(nd):''}${o.title?`, "${o.title}"`:''}, confirming that an unauthorised third party obtained customer data, including my own.`:'I have been told that an unauthorised third party obtained customer data, including my own.';
   let body=`Dear Data Protection Officer,\n\nI am writing from the email address registered to my ${o.short} account to make a subject access request under Article 15 of the UK GDPR.\n\nName: ${y.n}\n${o.ref}: ${y.r}${y.a?'\nAccounts: '+y.a:''}\n\n${notice}\n\n`;
@@ -433,7 +433,7 @@ function letter(){
   if(S.asks.has('min'))body+='\n\nPlease tell me which of my personal data you are not legally required to keep, and erase it under Article 17 of the UK GDPR.';
   if(S.asks.has('comp'))body+='\n\nI reserve my right to claim compensation under Article 82 of the UK GDPR for any loss or distress caused by this incident, and I am keeping a record of the time and costs involved.';
   body+=`\n\nYours faithfully,\n${y.n}`;
-  return{to:o.email,sub:`Subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`,body}}
+  return{to:o.email,sub:`Subject access request - ${y.n} - ${o.ref} ${y.r}`,body}}
 
 let L={};
 function render(){
@@ -521,7 +521,7 @@ function follow(){
   const o=org(),y=me();$('#fTo').textContent=o.email||'their privacy email';
   if(!S.dec){F=null;return}
   const Q=questions(),miss=Object.keys(S.dec.res).filter(k=>S.dec.res[k]==='no'),sent=parse(S.sent),due=plusMonth(sent);
-  const sub=`Incomplete response to my subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`;
+  const sub=`Incomplete response to my subject access request - ${y.n} - ${o.ref} ${y.r}`;
   const body=miss.length?`Dear Data Protection Officer,\n\nThank you for your reply to my subject access request of ${nice(sent)}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nYour response does not yet cover the following:\n\n${miss.map((k,i)=>`${i+1}. ${Q[k]}`).join('\n\n')}\n\nUnder Article 15 of the UK GDPR this information was due by ${nice(due)}. Please provide it within 14 days, or tell me which exemption you are relying on to withhold it. Otherwise I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`:'They appear to have answered everything you asked. Read their reply carefully, keep a copy in your case file, and tick off anything still outstanding by hand.';
   F={to:o.email,sub,body};$('#fSub').textContent=miss.length?sub:'Nothing to chase';$('#fBody').textContent=body;$('#fMail').href=mailto(o.email,sub,body)}
 $$('[data-fcopy]').forEach(b=>b.addEventListener('click',()=>{if(F)copy(b.dataset.fcopy==='body'?F.body:F.sub,msgOf(b),'Copied.')}));
