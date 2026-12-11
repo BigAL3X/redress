@@ -56,6 +56,7 @@ a{color:var(--acc)}
   <button role="tab" data-v="respond" aria-selected="true">Respond</button>
   <button role="tab" data-v="decoder" aria-selected="false">Decode their reply</button>
   <button role="tab" data-v="sweep" aria-selected="false">Broker sweep</button>
+  <button role="tab" data-v="prevent" aria-selected="false">Prevent the next one</button>
   <button role="tab" data-v="casefile" aria-selected="false">Case file</button>
 </div></nav>
 
@@ -214,6 +215,36 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     <div class="list" id="todo"></div>
   </div>
 </section>
+<style>
+.chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-top:18px}
+.pwres{font:600 22px/1.3 "Inter Tight",sans-serif;margin-top:14px}
+.pwres.bad{color:var(--bad)}.pwres.good{color:var(--ok)}
+.how{font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:860px){.chk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Are you in other breaches?</h2>
+    <p class="prog">HL is rarely the only one. Most people are in several breaches without knowing it.</p>
+    <div class="chk">
+      <div class="step">
+        <h3 style="font-size:18px">Check your email address</h3>
+        <p class="hint">Have I Been Pwned is the free, independent breach database run by security researcher Troy Hunt. It lists every known breach your email appears in.</p>
+        <a class="btn pri" href="https://haveibeenpwned.com" target="_blank" rel="noopener">Open Have I Been Pwned</a>
+        <p class="note">You type your email on their site, not here, so it leaves Redress. It is a trusted service, but that is the trade.</p>
+      </div>
+      <div class="step">
+        <h3 style="font-size:18px">Check a password, privately</h3>
+        <p class="hint">Find out if a password has ever leaked, without sending it anywhere.</p>
+        <form id="pwForm"><label class="f">Password to check<input id="pw" type="password" autocomplete="off" spellcheck="false"></label>
+        <div class="row"><button class="btn pri" type="submit">Check it</button><label class="check" style="margin:0"><input type="checkbox" id="pwShow">Show</label></div></form>
+        <div class="pwres" id="pwRes" aria-live="polite"></div>
+        <details class="how"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">How is this private?</summary>
+        Your password is turned into a SHA-1 fingerprint on this device. Only the first 5 of its 40 characters go to Have I Been Pwned, which returns hundreds of leaked fingerprints that start the same way, padded with decoys. Redress compares them here. Your password, and even its full fingerprint, never leave your device, and nothing is stored.</details>
+      </div>
+    </div>
+  </div>
+</section>
 </div>
 
 <style>
@@ -309,6 +340,33 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 </div>
 
 <style>
+.credit{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--panel)}
+.credit b{display:block}
+.credit span{font-size:14px;color:var(--mute)}
+.lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.lvb{min-height:72px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.lvb b{display:flex;align-items:center;gap:8px;font:600 17px "Inter Tight",sans-serif}
+.lvb small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.lvb[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.sw{width:10px;height:10px;border-radius:50%;flex:none}
+.grp{margin-top:28px}
+.grp h3{font-size:20px;display:flex;align-items:center;gap:10px}
+.grp p{color:var(--mute);font-size:14px;margin:4px 0 0}
+.because{display:inline-block;font:600 12px Inter,sans-serif;color:var(--acc);background:var(--tint);border-radius:99px;padding:2px 8px;margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:14px}
+@media(max-width:700px){.lv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<div id="v-prevent" class="hide">
+<div class="view">
+  <div class="credit"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="none" stroke="var(--acc)" stroke-width="2"/></svg><div><b>Adapted from the Bitcoin Policy UK Privacy Toolkit</b><span>With thanks to Freddie New and <a href="https://x.com/bitcoinpolicyuk" target="_blank" rel="noopener">@bitcoinpolicyuk</a>, used with permission. The four levels and recommendations are theirs, tied here to what leaked. Redress earns nothing from any tool listed. <a href="https://img1.wsimg.com/blobby/go/aea8e937-fd18-400f-afd9-c3513112c757/downloads/7eafdb1e-3f1d-4e1b-ad1e-3a2935667341/Bitcoin%20Policy%20UK%20Privacy%20Toolkit.pdf" target="_blank" rel="noopener">Read the full toolkit</a>.</span></div></div>
+  <div class="lv" id="levels"></div>
+  <p class="prog" id="pvProg"></p>
+  <div id="pvList"></div>
+  <p class="note" style="margin-top:28px">Each level includes everything before it. Steps marked with what leaked matter most for you right now. For bitcoin, messaging and the full detail on every tool, <a href="https://img1.wsimg.com/blobby/go/aea8e937-fd18-400f-afd9-c3513112c757/downloads/7eafdb1e-3f1d-4e1b-ad1e-3a2935667341/Bitcoin%20Policy%20UK%20Privacy%20Toolkit.pdf" target="_blank" rel="noopener">see the Bitcoin Policy UK Privacy Toolkit</a>.</p>
+</div>
+</div>
+
+<style>
 .log{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 .log th,.log td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
 .log td.num,.log th.num{text-align:right;white-space:nowrap}
@@ -373,7 +431,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','contact','balances'],extra:{t:'Claim your free credit monitoring',d:'HL has arranged free TransUnion credit and identity monitoring for affected clients.'}}];
+let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','contact','balances'],extra:{t:'Claim your free credit monitoring',d:'HL sent affected clients a code for TransUnion TrueIdentity monitoring. It has struggled under demand, so keep trying. Your free statutory credit reports work meanwhile.'}}];
 const BROKERS=[
  {id:'experian',name:'Experian',kind:'Credit agency and marketing',email:'uk.dpo@experian.com',form:'https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',cra:1},
  {id:'equifax',name:'Equifax',kind:'Credit agency and marketing',email:'UKDPO@equifax.com',cra:1},
@@ -398,8 +456,8 @@ const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName
 const me=()=>({n:$('#yName').value.trim()||'[Your full name]',r:$('#yRef').value.trim()||'[number]',a:$('#yAcc').value.trim()});
 
 /* views */
-const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
-function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','casefile'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog()}
+const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],prevent:['Make the next breach hurt less.','Pick how far you want to go. Four levels, from ten minutes to a full rebuild, adapted from the Bitcoin Policy UK Privacy Toolkit and matched to what leaked.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
+function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','prevent','casefile'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog();if(v==='prevent')drawPrevent()}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){}}});
 
 function chips(el,items,on,click){el.innerHTML=items.map(i=>`<button type="button" class="chip" data-k="${esc(i.k)}" aria-pressed="${on(i.k)}">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)click(b.dataset.k)}}
@@ -474,6 +532,7 @@ function todo(){
   if(k.has('pw'))items.push(['pw','Change your password everywhere you reused it','Start with email and banking. A password manager makes this painless.']);
   if(k.has('bank'))items.push(['bank','Tell your bank','Ask them to watch for new payees and direct debits, and check statements weekly for a while.']);
   items.push(['sweep','Run the broker sweep','Cut off the lists that let criminals join your leaked data to your address. It\'s in the Broker sweep tab.']);
+  items.push(['prevent','Make the next breach hurt less','Aliases, a password manager and more, matched to what leaked. It\'s in the Prevent tab, adapted from the Bitcoin Policy UK Privacy Toolkit.']);
   items.push(['family','Warn the people around you','Especially older relatives. Agree a simple rule: never act on a call you didn\'t make.']);
   items.push(['log','Start your time and cost log','Calls, fees, hours spent. It\'s in the Case file tab, and you may be able to claim them back.']);
   const ck=store.ck||{},done=items.filter(i=>ck[S.org+i[0]]).length;
@@ -499,6 +558,19 @@ $$('.tab').forEach(b=>b.addEventListener('click',()=>{S.kind=b.dataset.k;$$('.ta
 function copy(text,el,m){const done=()=>{if(el)el.textContent=m};const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();try{document.execCommand('copy');done()}catch(e){if(el)el.textContent='Copy blocked here. Press and hold the text to select it.'}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fb);else fb()}
 $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.copy;copy(k==='body'?L.body:k==='sub'?L.sub:(L.to||''),msgOf(b),k==='body'?'Letter copied. Paste it into a new email.':k==='sub'?'Subject copied.':'Address copied.')}));
 $('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+'#'+S.org,null,'');$('#share').textContent='Link copied'});
+
+
+/* private password check (k-anonymity) */
+$('#pwShow').addEventListener('change',e=>{$('#pw').type=e.target.checked?'text':'password'});
+$('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const r=$('#pwRes'),v=$('#pw').value;r.className='pwres';if(!v){r.textContent='Type a password first.';return}
+  r.textContent='Checking...';
+  try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const res=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'}});if(!res.ok)throw 0;
+    const line=(await res.text()).split('\n').find(l=>l.split(':')[0]===h.slice(5)),n=line?parseInt(line.split(':')[1],10):0;
+    if(n>0){r.className='pwres bad';r.textContent=`Leaked ${n.toLocaleString('en-GB')} time${n===1?'':'s'}. Stop using it everywhere, today.`}
+    else{r.className='pwres good';r.textContent='Not found in any known breach. Keep it unique to one account.'}}
+  catch(err){r.textContent='Could not reach the checker. It works in the installed app at redress-kit.netlify.app.'}
+  $('#pw').value=''});
 
 /* decoder */
 function decode(){
@@ -545,6 +617,43 @@ $('#brokers').addEventListener('click',e=>{const c=e.target.closest('[data-bc]')
 $('#sRemember').addEventListener('change',e=>{if(e.target.checked){store.sw={n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value}}else delete store.sw;save()});
 $('#resweep').addEventListener('click',e=>{const d=today();d.setMonth(d.getMonth()+3);saveFile('redress-resweep.ics',cal([[d,'Redress: re-sweep data brokers','Brokers re-buy data. Open Redress and send the sweep again.']]),'text/calendar',msgOf(e.target))});
 
+
+/* prevent: adapted from the Bitcoin Policy UK Privacy Toolkit (April 2026), used with permission */
+const LV=[['casual','Casual','About 10 minutes','#2fb36d'],['aware','Aware','An afternoon','#e8b100'],['serious','Serious','A weekend','#ef7d22'],['committed','Committed','Ongoing','#e0453a']];
+const L2=(n,u)=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`;
+const PV=[
+ ['casual','hibp','Check where else you have leaked','Look up your email on Have I Been Pwned. Every breach it lists is another company worth a Redress request.',[['Have I Been Pwned','https://haveibeenpwned.com']],['contact']],
+ ['casual','pw1','Stop reusing passwords and turn on 2FA','One leaked password should never open a second door. Use two-factor authentication everywhere it is offered.',[],['pw','contact']],
+ ['casual','phone','Tighten your phone settings','Turn off location services you do not need, skip face recognition, and think twice about what goes into iCloud. Cover your laptop camera when not in use.',[],[]],
+ ['casual','browse','Switch browser and search engine','A privacy browser with DuckDuckGo as default search cuts most everyday tracking in two minutes.',[['Brave','https://brave.com'],['Opera','https://www.opera.com'],['DuckDuckGo','https://duckduckgo.com']],[]],
+ ['casual','removal','Get off the data broker lists','Use the Broker sweep tab to do it yourself for free, or pay a removal service to repeat it for you.',[['DeleteMe','https://joindeleteme.com'],['Incogni','https://incogni.com']],['address','name']],
+ ['casual','cash','Use cash for everyday purchases','Every card payment adds to a profile. Cash leaves nothing to leak.',[],[]],
+ ['aware','pm','Use a password manager','Generates a unique password for every account and remembers them, so a leak stays contained.',[['Proton Pass','https://proton.me/pass']],['pw']],
+ ['aware','mail','Move to private email','End-to-end encrypted email that is not scanned for advertising. The free plans are generous.',[['Proton Mail','https://proton.me/mail'],['Tuta','https://tuta.com']],['contact']],
+ ['aware','alias','Give every service its own email alias','Your leaked email is now on scam lists. Aliases mean the next leak is traceable to exactly who lost it, and you can switch it off.',[['SimpleLogin','https://simplelogin.io'],['DuckDuckGo Email Protection','https://duckduckgo.com/email']],['contact']],
+ ['aware','signal','Move calls and messages to Signal','End-to-end encrypted by default, and it shows you who is really calling.',[['Signal','https://signal.org']],['contact']],
+ ['aware','vpn','Use a VPN','Hides your browsing from your internet provider and public Wi-Fi. Mullvad needs no email to sign up.',[['Mullvad','https://mullvad.net'],['Proton VPN','https://protonvpn.com']],[]],
+ ['aware','pseud','Real name for banks and government only','Use a pseudonym everywhere else, and a parcel locker instead of your home address for deliveries. Regulated accounts must stay accurate.',[],['name','address']],
+ ['serious','graphene','De-Google your phone','GrapheneOS on a Pixel, with a SIM not tied to your identity: cash pay-as-you-go, or an eSIM paid in bitcoin.',[['GrapheneOS','https://grapheneos.org'],['Silent Link','https://silent.link']],['contact']],
+ ['serious','tor','Use Tor for sensitive browsing','Routes traffic through several relays so no single point sees who you are and what you visit.',[['Tor Browser','https://www.torproject.org']],[]],
+ ['serious','door','Take your name off your doorbell','A small step that makes your address harder to match to the name in a leak.',[],['address','name']],
+ ['serious','nostr','Move social media to Nostr','No company holds your account, so none can leak it or delete it.',[['Nostr','https://nostr.com']],[]],
+ ['serious','ln','Pay with Lightning and gift cards','Bitcoin over Lightning, or gift cards bought with it, keeps your card details out of more databases.',[['Phoenix','https://phoenix.acinq.co'],['Bitrefill','https://www.bitrefill.com']],['bank']],
+ ['committed','linux','Switch your computer to Linux','Linux Mint is the friendliest start, and it does not phone home.',[['Linux Mint','https://linuxmint.com']],[]],
+ ['committed','server','Run your own home server','Host your own email, storage and more, so there is no third party to breach.',[['Umbrel','https://umbrel.com'],['Start9','https://start9.com']],[]],
+ ['committed','ai','Run AI locally','Ask questions without sending them to anyone.',[['Ollama','https://ollama.com']],[]],
+ ['committed','mesh','Keep a way to talk without the internet','Bluetooth mesh messaging for when networks are down or watched.',[['Briar','https://briarproject.org'],['Bitchat','https://bitchat.free']],[]],
+ ['committed','p2p','Buy bitcoin peer to peer','No exchange account, so no KYC data to leak.',[['Vexl','https://vexl.it'],['Bisq','https://bisq.network'],['Peach','https://peachbitcoin.com'],['HodlHodl','https://hodlhodl.com']],['id','bank']]];
+const LEAKNAME={contact:'contact details',pw:'passwords',address:'address',name:'name',bank:'bank details',id:'ID'};
+function drawPrevent(){
+  const lv=store.lvl||'casual',idx=LV.findIndex(l=>l[0]===lv),pv=store.pv||{};
+  $('#levels').innerHTML=LV.map(l=>`<button type="button" class="lvb" data-l="${l[0]}" aria-pressed="${l[0]===lv}"><b><span class="sw" style="background:${l[3]}"></span>${l[1]}</b><small>${l[2]}</small></button>`).join('');
+  const shown=PV.filter(x=>LV.findIndex(l=>l[0]===x[0])<=idx),done=shown.filter(x=>pv[x[1]]).length;
+  $('#pvProg').textContent=`${done} of ${shown.length} done at ${LV[idx][1]} level. Ticks are saved on this device only.`;
+  $('#pvList').innerHTML=LV.slice(0,idx+1).map(l=>`<div class="grp"><h3><span class="sw" style="background:${l[3]}"></span>${l[1]} <span class="tag">${l[2]}</span></h3><div class="list">`+PV.filter(x=>x[0]===l[0]).map(x=>{const hit=x[5].find(k=>S.leaked.has(k));return`<label class="item${pv[x[1]]?' done':''}"><input type="checkbox" data-p="${x[1]}"${pv[x[1]]?' checked':''}><div><b>${esc(x[2])}</b><span>${esc(x[3])}</span>${x[4].length?`<div class="tools">${x[4].map(t=>L2(esc(t[0]),t[1])).join('')}</div>`:''}${hit?`<span class="because">Your ${LEAKNAME[hit]} leaked</span>`:''}</div></label>`}).join('')+'</div></div>').join('')}
+$('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvb');if(b){store.lvl=b.dataset.l;save();drawPrevent()}});
+$('#pvList').addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;store.pv=store.pv||{};store.pv[k]=e.target.checked;save();drawPrevent()});
+
 /* log */
 function drawLog(){
   const lg=store.log||[];let m=0,c=0;lg.forEach(x=>{m+=+x.m||0;c+=+x.c||0});
@@ -556,13 +665,13 @@ $('#logBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]'
 /* encrypted case file */
 const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[]}}
+function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[],lvl:store.lvl||'casual',pv:store.pv||{}}}
 async function encrypt(pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(snapshot()))));return JSON.stringify({redress:1,kdf:'PBKDF2-SHA256-600000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
 async function decrypt(txt,pass){const j=JSON.parse(txt),k=await deriveKey(pass,unb64(j.salt));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.ct))))}
 function restore(d){S.org=d.org||S.org;$('#cName').value=d.custom?.n||'';$('#cEmail').value=d.custom?.e||'';$('#cRef').value=d.custom?.r||'';$('#cDate').value=d.custom?.d||'';$('#cTitle').value=d.custom?.t||'';
   $('#yName').value=d.me?.n||'';$('#yRef').value=d.me?.r||'';$('#yAcc').value=d.me?.a||'';$('#sent').value=d.sent||iso(today());S.sent=$('#sent').value;$('#reply').value=d.reply||'';S.dec=d.dec||null;
   $('#sName').value=d.sw?.n||'';$('#sAddr').value=d.sw?.a||'';$('#sPrev').value=d.sw?.p||'';$('#sEmail').value=d.sw?.e||'';
-  store.sweep=d.sweep||{};store.ck=d.ck||{};store.log=d.log||[];save();
+  store.sweep=d.sweep||{};store.ck=d.ck||{};store.log=d.log||[];store.lvl=d.lvl||'casual';store.pv=d.pv||{};save();
   setOrg(S.org,true);S.leaked=new Set(d.leaked||[]);S.asks=new Set(d.asks||[]);drawLeaks();drawAsks();drawDec();render();drawLog()}
 const passOk=(p,m)=>{if(p.length<12){m.textContent='Use a passphrase of at least 12 characters. Four random words works well.';return false}return true};
 $('#export').addEventListener('click',async e=>{const m=msgOf(e.target),p=$('#pass').value;if(!passOk(p,m))return;m.textContent='Encrypting...';const data=await encrypt(p);if(await saveFile('redress-case-'+iso(today())+'.redress',data,'application/json',m))m.textContent='Encrypted case file saved. Lose the passphrase and it cannot be opened, by anyone.'});
@@ -577,7 +686,7 @@ $('#remember').addEventListener('change',e=>{if(e.target.checked)render();else{d
 if(store.me){$('#yName').value=store.me.n||'';$('#yRef').value=store.me.r||'';$('#yAcc').value=store.me.a||'';$('#remember').checked=true}
 if(store.sw){$('#sName').value=store.sw.n||'';$('#sAddr').value=store.sw.a||'';$('#sPrev').value=store.sw.p||'';$('#sEmail').value=store.sw.e||'';$('#sRemember').checked=true}
 $('#sent').value=S.sent;$('#lgDate').value=iso(today());
-function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','casefile'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
+function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
 addEventListener('hashchange',route);
 drawAsks();setOrg(S.org);route();
 fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});drawOrgs();route()}).catch(()=>{});

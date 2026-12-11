@@ -16,3 +16,6 @@ Bump `VERSION` in `sw.js` on every deploy so installed copies refresh.
 
 ## Links
 Deep links open a preset view: `#hargreaves-lansdown`, `#other`, `#decoder`, `#sweep`, `#casefile`.
+
+## Credits
+The Prevent section is adapted from the [Bitcoin Policy UK Privacy Toolkit](https://img1.wsimg.com/blobby/go/aea8e937-fd18-400f-afd9-c3513112c757/downloads/7eafdb1e-3f1d-4e1b-ad1e-3a2935667341/Bitcoin%20Policy%20UK%20Privacy%20Toolkit.pdf) (April 2026), with thanks to Freddie New and [@bitcoinpolicyuk](https://x.com/bitcoinpolicyuk). Used with permission. Redress earns nothing from any tool it lists.
