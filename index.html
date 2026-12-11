@@ -431,7 +431,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','nat','contact','address','balances'],extra:{t:'Claim your free credit monitoring',d:'HL sent affected clients a code for TransUnion TrueIdentity monitoring. It has struggled under demand, so keep trying. Your free statutory credit reports work meanwhile.'}}];
+let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','nat','contact','address','balances'],never:'HL says it will never ask you to install software or share your screen, move money to another account, give your full login or secure number, or pay through a link.',extra:{t:'Claim your free credit monitoring by 20 March 2027',d:'HL is offering 12 months of TransUnion TrueIdentity free. Type the TransUnion address yourself rather than tapping an emailed link, as scammers will copy that email. Sign-ups have been slow, and your free statutory credit reports work meanwhile.'}}];
 const BROKERS=[
  {id:'experian',name:'Experian',kind:'Credit agency and marketing',email:'uk.dpo@experian.com',form:'https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',cra:1},
  {id:'equifax',name:'Equifax',kind:'Credit agency and marketing',email:'UKDPO@equifax.com',cra:1},
@@ -523,7 +523,8 @@ $('#ics').addEventListener('click',e=>{const s=parse($('#sent').value)||today(),
 
 function todo(){
   const o=org(),k=S.leaked,items=[];
-  items.push(['scam','Treat every call or email "from '+o.short+'" as a scam',`Hang up, don't click links, and call them back on the number on their website${o.phone?' ('+o.phone+')':''}. Scammers may quote real details to sound genuine.`]);
+  items.push(['scam','Treat every call or email "from '+o.short+'" as a scam',`Hang up, don't click links, and call them back on the number on their website${o.phone?' ('+o.phone+')':''}. Scammers may quote real details to sound genuine.${o.never?' '+o.never:''}`]);
+  items.push(['report','Know where to report fraud','If something happens, report it to Report Fraud on 0300 123 2040 or at reportfraud.police.uk, then tell the company and your bank.']);
   if(k.has('balances'))items.push(['bal','Expect them to know your balance','Someone quoting your holdings proves nothing. It is exactly what was stolen.']);
   if(k.has('ni')||k.has('dob')||k.has('id'))items.push(['cifas','Register with Cifas Protective Registration','Flags your identity so lenders double-check new applications. About £30 for two years at cifas.org.uk.']);
   items.push(['credit','Check your three credit reports','Free statutory reports from Experian, TransUnion and Equifax. Look for searches or accounts you don\'t recognise.']);
