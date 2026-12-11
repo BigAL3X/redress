@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redress</title>
+<meta name="claude:search" content="Redress is a private, browser-only toolkit for people caught up in a company data breach. It writes UK GDPR subject access, chaser and follow-up letters, decodes the company's reply to spot unanswered questions, sweeps data brokers and credit agencies with opt-out letters, and keeps an encrypted case file with a cost log. Clean white stationery look with an ultramarine accent, like a bank-grade letter writer or breach response kit.">
+<meta name="theme-color" content="#2b3cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, reassuring; a private solicitor's desk, not an alarm.
+   IDEA: a recorded-delivery letter you sign and send yourself.
+   PICTURE: the live letter on real paper, writing itself as you tap.
+   COLOUR and TYPE: white ground, ink, one ultramarine; Inter Tight titles, Inter UI, Newsreader letters.
+   LAYOUT: four views behind one segmented control; steps left, letter pinned right; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c10);--ink:light-dark(#0e1116,#eceef3);--mute:light-dark(#5b6170,#9aa0ad);--line:light-dark(#e4e6eb,#23262e);--panel:light-dark(#f5f6f8,#14161c);--acc:light-dark(#2b3cff,#8e9bff);--accInk:light-dark(#ffffff,#0b0c10);--tint:light-dark(#eef0ff,#1a1d33);--ok:light-dark(#0f7a4a,#5fd39a);--bad:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px max(5vw,16px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 19px "Inter Tight",sans-serif}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.intro{padding:clamp(28px,4vw,48px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.intro h1{font-size:clamp(32px,5vw,48px);max-width:17ch}
+.intro p{color:var(--mute);max-width:62ch;margin:14px 0 0;font-size:17px}
+.nav{max-width:1240px;margin:22px auto 0;padding:0 max(5vw,16px);overflow-x:auto}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:14px;width:max-content}
+.seg button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;color:var(--mute);white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+</style>
+<header class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8l11 8 11-8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="20" r="5" fill="var(--acc)"/></svg>Redress</div>
+  <div class="pill"><span class="dot"></span><span>Runs on this device only</span></div>
+</header>
+<section class="intro">
+  <h1 id="h1">Your data was breached. Your reply is ready in three minutes.</h1>
+  <p id="lede">Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.</p>
+</section>
+<nav class="nav" aria-label="Sections"><div class="seg" role="tablist" id="views">
+  <button role="tab" data-v="respond" aria-selected="true">Respond</button>
+  <button role="tab" data-v="decoder" aria-selected="false">Decode their reply</button>
+  <button role="tab" data-v="sweep" aria-selected="false">Broker sweep</button>
+  <button role="tab" data-v="casefile" aria-selected="false">Case file</button>
+</div></nav>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,3vw,44px);max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 40px;align-items:start}
+.steps{display:grid;gap:14px}
+.step{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.step h2{font-size:19px;display:flex;gap:10px;align-items:baseline}
+.n{font:600 13px Inter,sans-serif;color:var(--acc);background:var(--tint);border-radius:999px;padding:2px 9px;flex:none}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left;font-size:15px;transition:background .15s,border-color .15s}
+.chip[aria-pressed=true]{background:var(--tint);border-color:var(--acc)}
+.chip[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+.chip small{display:block;color:var(--mute);font-size:13px}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500;margin-top:12px}
+.f input,.f textarea{font-size:16px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel);width:100%}
+.f textarea{min-height:120px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.guard{display:flex;gap:10px;font-size:14px;background:var(--tint);border-radius:10px;padding:10px 12px;margin-top:14px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
+.found{font-size:14px;margin-top:10px;color:var(--ok)}
+.check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-respond">
+<main class="app">
+<div class="steps">
+  <section class="step">
+    <h2><span class="n">1</span>Who leaked your data?</h2>
+    <p class="hint">Pick the company, or paste their breach email and Redress fills everything in.</p>
+    <div class="chips" id="orgs"></div>
+    <details class="paste">
+      <summary>Paste their breach email instead</summary>
+      <label class="f">Breach notification text<textarea id="pasteText" placeholder="Paste the email the company sent you"></textarea></label>
+      <div class="row"><button class="btn pri" id="detect" type="button">Read it for me</button></div>
+      <p class="found" id="found" aria-live="polite"></p>
+    </details>
+    <div id="custom" class="hide">
+      <div class="grid2">
+        <label class="f">Company name<input id="cName" placeholder="e.g. Acme Bank"></label>
+        <label class="f">Privacy or DPO email<input id="cEmail" type="email" placeholder="privacy@company.com"></label>
+        <label class="f">Your reference is called<input id="cRef" placeholder="e.g. customer number"></label>
+        <label class="f">Date of their breach notice<input id="cDate" type="date"></label>
+      </div>
+      <label class="f">Title of their notice (optional)<input id="cTitle" placeholder="e.g. Important information about your data"></label>
+      <p class="note">Find their privacy email in their privacy policy or on the <a href="https://ico.org.uk/ESDWebPages/Search" target="_blank" rel="noopener">ICO data protection register</a>.</p>
+    </div>
+  </section>
+  <section class="step">
+    <h2><span class="n">2</span>What did they say was taken?</h2>
+    <p class="hint">Tap everything their notice mentions. This shapes your letter and your safety checklist.</p>
+    <div class="chips" id="leaks"></div>
+  </section>
+  <section class="step">
+    <h2><span class="n">3</span>Your details</h2>
+    <div class="grid2">
+      <label class="f">Full name<input id="yName" autocomplete="name"></label>
+      <label class="f"><span id="refLabel">Client number</span><input id="yRef"></label>
+    </div>
+    <label class="f">Accounts held (optional)<input id="yAcc" placeholder="e.g. ISA, SIPP"></label>
+    <div class="guard"><span aria-hidden="true">●</span><span>Never type your date of birth or National Insurance number into an email. Redress never asks for them, and your letter says so on purpose.</span></div>
+    <label class="check"><input type="checkbox" id="remember">Remember my details on this device</label>
+  </section>
+  <section class="step">
+    <h2><span class="n">4</span>What do you want to know?</h2>
+    <p class="hint">The essentials are on. Add the extras if you want to push harder.</p>
+    <div class="chips" id="asks"></div>
+  </section>
+</div>
+
+<style>
+.side{display:grid;gap:14px;position:sticky;top:16px}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:12px;width:max-content;max-width:100%}
+.tab{min-height:40px;padding:8px 14px;border:0;border-radius:9px;background:none;cursor:pointer;font-weight:500;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.paper{background:#fdfdfc;color:#16181d;border-radius:6px;padding:clamp(20px,3vw,34px);box-shadow:0 1px 0 #e7e7e4,0 18px 40px -18px rgba(14,17,40,.35),0 2px 6px rgba(0,0,0,.06);position:relative}
+.paper .meta{font:13px/1.5 Inter,sans-serif;color:#5b6170;border-bottom:1px solid #ececea;padding-bottom:12px;margin-bottom:16px;display:grid;gap:3px}
+.paper .meta b{color:#16181d;font-weight:600;overflow-wrap:anywhere}
+.paper pre{margin:0;white-space:pre-wrap;font:16.5px/1.6 Newsreader,Georgia,serif;overflow-wrap:anywhere}
+.seal{position:absolute;right:18px;top:-14px;width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--acc)}
+.send{border:1px solid var(--line);border-radius:16px;padding:18px}
+.send h3{font-size:17px}
+.addr{font:500 15px Inter,sans-serif;word-break:break-all}
+</style>
+<aside class="side">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-k="first">First request</button>
+    <button class="tab" role="tab" aria-selected="false" data-k="chase">Chaser</button>
+  </div>
+  <article class="paper" aria-label="Your letter">
+    <div class="seal" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="meta"><div>To <b id="lTo"></b></div><div>Subject <b id="lSub"></b></div></div>
+    <pre id="lBody"></pre>
+  </article>
+  <div class="send">
+    <h3>Send it from your own email</h3>
+    <p class="hint">Use the address registered with the company, so they know it's you.</p>
+    <div class="addr" id="sendTo"></div>
+    <div class="row">
+      <a class="btn pri" id="mail" href="#">Open in my email app</a>
+      <button class="btn" type="button" data-copy="body">Copy letter</button>
+      <button class="btn" type="button" data-copy="sub">Copy subject</button>
+      <button class="btn" type="button" data-copy="to">Copy address</button>
+    </div>
+    <p class="note msg" aria-live="polite">If the email button does nothing, copy the three parts into a new email.</p>
+  </div>
+</aside>
+</main>
+
+<style>
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.dl{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:center}
+.big{font:700 clamp(34px,5.5vw,52px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.big small{display:block;font:500 15px Inter,sans-serif;color:var(--mute);letter-spacing:0;margin-top:8px}
+.track{height:10px;background:var(--panel);border-radius:99px;overflow:hidden;margin-top:18px;border:1px solid var(--line)}
+.track i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.band h2{font-size:clamp(26px,3.4vw,34px)}
+.list{display:grid;gap:10px;margin-top:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer}
+.item input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+.item b{display:block;font-weight:600}
+.item span{color:var(--mute);font-size:14px}
+.item.done{opacity:.55}
+.prog{font-size:14px;color:var(--mute);margin-top:6px}
+@media(max-width:860px){.app,.dl{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+</style>
+<section class="band">
+  <div class="wrap dl">
+    <div>
+      <h2>They must reply by</h2>
+      <div class="big" id="due"></div>
+      <div class="track"><i id="bar" style="width:0"></i></div>
+    </div>
+    <div>
+      <label class="f">I sent my request on<input type="date" id="sent"></label>
+      <p class="note">UK GDPR gives them one calendar month. Complicated requests can be extended by up to two more months, but they must tell you within the first month.</p>
+      <div class="row">
+        <button class="btn pri" type="button" id="ics">Add reminders to my calendar</button>
+        <a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a>
+      </div>
+      <p class="note msg" aria-live="polite">The Google link carries only the date and a generic title. Still nothing a week after your chaser? <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Complain to the ICO</a>.</p>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>Lock things down today</h2>
+    <p class="prog" id="prog"></p>
+    <div class="list" id="todo"></div>
+  </div>
+</section>
+</div>
+
+<style>
+.view{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,3vw,44px);align-items:start}
+.res{display:grid;gap:8px;margin-top:14px}
+.ans{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer;min-height:44px}
+.ans .st{font:600 13px Inter,sans-serif;border-radius:999px;padding:2px 9px;flex:none;margin-top:2px}
+.ans[data-s=yes] .st{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.ans[data-s=no] .st{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.flags{display:grid;gap:8px;margin-top:12px}
+.flag{font-size:14px;background:var(--tint);border-radius:10px;padding:10px 12px}
+.score{font:700 clamp(30px,4.5vw,44px)/1 "Inter Tight",sans-serif;margin-top:6px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-decoder" class="hide">
+<div class="view two">
+  <section class="step">
+    <h2><span class="n">1</span>Paste their reply</h2>
+    <p class="hint">Redress checks it against every question in your request and spots extensions, refusals and ID demands. It's a keyword check, so read their reply yourself too.</p>
+    <label class="f">Their response<textarea id="reply" style="min-height:220px" placeholder="Paste the company's reply here"></textarea></label>
+    <div class="row"><button class="btn pri" id="decode" type="button">Check their answer</button></div>
+    <div id="decOut" class="hide">
+      <div class="score" id="decScore"></div>
+      <p class="note">Tap any line to flip it if Redress got it wrong.</p>
+      <div class="res" id="decRes"></div>
+      <div class="flags" id="decFlags"></div>
+    </div>
+  </section>
+  <aside class="side">
+    <article class="paper" aria-label="Follow-up letter">
+      <div class="meta"><div>To <b id="fTo"></b></div><div>Subject <b id="fSub"></b></div></div>
+      <pre id="fBody">Your follow-up letter appears here once you check their reply. It lists only the questions they dodged.</pre>
+    </article>
+    <div class="send">
+      <h3>Send the follow-up</h3>
+      <div class="row">
+        <a class="btn pri" id="fMail" href="#">Open in my email app</a>
+        <button class="btn" type="button" data-fcopy="body">Copy letter</button>
+        <button class="btn" type="button" data-fcopy="sub">Copy subject</button>
+      </div>
+      <p class="note msg" aria-live="polite"></p>
+    </div>
+  </aside>
+</div>
+</div>
+
+<style>
+.brk{display:grid;gap:12px;margin-top:16px}
+.bk{border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:6px}
+.bk.sent{border-color:var(--ok)}
+.bk h3{font-size:17px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bk .what{font-size:14px;color:var(--mute)}
+.bk .em{font-size:14px;word-break:break-all}
+.tag{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.bk.sent .tag{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.free{display:grid;gap:8px;margin-top:12px}
+.free a{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink);min-height:44px}
+.free a span{color:var(--mute);font-size:14px}
+</style>
+<div id="v-sweep" class="hide">
+<div class="view two">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Who to look for</h2>
+      <p class="hint">Brokers match on name and address, so they need these to find you. Nothing else is required.</p>
+      <div class="grid2">
+        <label class="f">Full name<input id="sName" autocomplete="name"></label>
+        <label class="f">Email for replies<input id="sEmail" type="email" autocomplete="email"></label>
+      </div>
+      <label class="f">Current address<textarea id="sAddr" style="min-height:80px" autocomplete="street-address"></textarea></label>
+      <label class="f">Previous addresses, last 6 years (optional)<textarea id="sPrev" style="min-height:70px"></textarea></label>
+      <label class="check"><input type="checkbox" id="sRemember">Remember on this device</label>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Flip the free switches first</h2>
+      <p class="hint">These stop new data flowing to brokers at the source. Each takes a couple of minutes.</p>
+      <div class="free">
+        <a href="https://www.gov.uk/electoral-register/opt-out-of-the-open-register" target="_blank" rel="noopener"><b>Leave the open electoral register</b><span>Main source for 192.com and CACI</span></a>
+        <a href="https://www.tpsonline.org.uk" target="_blank" rel="noopener"><b>Telephone Preference Service</b><span>Stops sales calls</span></a>
+        <a href="https://www.mpsonline.org.uk" target="_blank" rel="noopener"><b>Mailing Preference Service</b><span>Stops addressed junk mail</span></a>
+      </div>
+    </section>
+  </div>
+  <section>
+    <h2 style="font-size:clamp(24px,3vw,30px)">Then send these</h2>
+    <p class="prog" id="sProg"></p>
+    <div class="brk" id="brokers"></div>
+    <div class="row"><button class="btn" type="button" id="resweep">Remind me to re-sweep in 3 months</button></div>
+    <p class="note msg" aria-live="polite">Credit agencies can't delete your credit file, so their letters target marketing use only. Brokers re-buy data, which is why a re-sweep matters.</p>
+  </section>
+</div>
+</div>
+
+<style>
+.log{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.log th,.log td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+.log td.num,.log th.num{text-align:right;white-space:nowrap}
+.log button{border:0;background:none;color:var(--mute);cursor:pointer;min-height:36px}
+.tot{display:flex;gap:28px;flex-wrap:wrap;margin-top:12px}
+.tot b{display:block;font:700 28px/1.1 "Inter Tight",sans-serif}
+.tot span{font-size:13px;color:var(--mute)}
+.logf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.7fr) minmax(0,.7fr) auto;gap:8px;align-items:end}
+@media(max-width:600px){.logf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.logf .wide{grid-column:1/-1}.table-stack thead{display:none}}
+</style>
+<div id="v-casefile" class="hide">
+<div class="view two">
+  <section class="step">
+    <h2>Time and cost log</h2>
+    <p class="hint">Every call, fee and hour spent. Under Article 82 you may be able to claim for loss and distress, and a dated log is your evidence.</p>
+    <form class="logf" id="logForm">
+      <label class="f wide">What happened<input id="lgWhat" placeholder="e.g. 40 min on hold to HL"></label>
+      <label class="f">Date<input id="lgDate" type="date"></label>
+      <label class="f">Minutes<input id="lgMin" type="number" min="0" inputmode="numeric"></label>
+      <label class="f">Cost £<input id="lgCost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+      <button class="btn pri" type="submit">Add</button>
+    </form>
+    <div class="tot"><div><b id="tMin">0h</b><span>time spent</span></div><div><b id="tCost">£0.00</b><span>out of pocket</span></div><div><b id="tN">0</b><span>entries</span></div></div>
+    <div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>What</th><th class="num">Time</th><th class="num">Cost</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+  </section>
+  <aside class="side">
+    <section class="step">
+      <h2>Encrypted case file</h2>
+      <p class="hint">Bundle everything into one file: your request, dates, checklist, decoder results, broker sweep and log. It's locked with your passphrase using AES-256 before it leaves this page. Keep it in Sealwright, a USB stick or your cloud. Without the passphrase it's noise.</p>
+      <label class="f">Passphrase<input id="pass" type="password" autocomplete="new-password" placeholder="At least 12 characters"></label>
+      <div class="row">
+        <button class="btn pri" type="button" id="export">Save encrypted file</button>
+        <button class="btn" type="button" id="exportCopy">Copy encrypted text</button>
+      </div>
+      <p class="note msg" aria-live="polite"></p>
+    </section>
+    <section class="step">
+      <h2>Open a case file</h2>
+      <p class="hint">Restore on a new phone or laptop. Choose the file or paste its text, then enter the passphrase.</p>
+      <label class="f">Case file<input id="impFile" type="file" accept=".redress,.json,.txt"></label>
+      <label class="f">Or paste it<textarea id="impText" style="min-height:80px"></textarea></label>
+      <label class="f">Passphrase<input id="impPass" type="password" autocomplete="current-password"></label>
+      <div class="row"><button class="btn pri" type="button" id="import">Unlock and restore</button></div>
+      <p class="note msg" aria-live="polite"></p>
+    </section>
+  </aside>
+</div>
+</div>
+
+<style>
+.foot{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <span>Redress keeps no server, no account and no analytics. It is a toolkit, not legal advice.</span>
+    <button class="btn" type="button" id="share">Copy link to this breach kit</button>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','contact','balances'],extra:{t:'Claim your free credit monitoring',d:'HL has arranged free TransUnion credit and identity monitoring for affected clients.'}}];
+const BROKERS=[
+ {id:'experian',name:'Experian',kind:'Credit agency and marketing',email:'uk.dpo@experian.com',form:'https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',cra:1},
+ {id:'equifax',name:'Equifax',kind:'Credit agency and marketing',email:'UKDPO@equifax.com',cra:1},
+ {id:'transunion',name:'TransUnion',kind:'Credit agency and marketing',email:'dpo@transunion.co.uk',cra:1},
+ {id:'caci',name:'CACI (Ocean database)',kind:'Marketing broker',email:'compliance@caci.co.uk'},
+ {id:'acxiom',name:'Acxiom UK',kind:'Marketing broker',email:'dataprotection@acxiom.com'},
+ {id:'192',name:'192.com',kind:'People search site',email:'feedback@192.com',form:'https://www.192.com/c01/new-request/'}];
+const DATA=[['name','Name','name',/\bname\b/i],['dob','Date of birth','date of birth',/date of birth|\bdob\b/i],['ni','National Insurance number','National Insurance number',/national insurance|\bni number\b/i],['contact','Email and phone','contact details',/contact (information|details)|email address|phone number|telephone/i],['address','Home address','home address',/(home|postal|residential) address/i],['balances','Balances and holdings','account balances and holdings',/balance|holding/i],['bank','Bank details','bank account details',/bank (account|details)|sort code/i],['id','ID documents','copies of identity documents',/passport|driving licen|identity document/i],['pw','Passwords','passwords or security details',/password|security question/i]];
+const ASKS=[['taken','Exactly what was taken','The data, field by field',1,/date of birth|national insurance|field|categor|the (personal )?data (that was |which was )?(accessed|taken|obtained|affected)|included your/i],['acc','Which accounts, and when','Accounts affected and data date',1,/\baccounts?\b|\bisa\b|\bsipp\b|as at|valuation/i],['time','The timeline','Began, discovered, contained',1,/discover|identified|contain|began|started|first became aware|on \d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i],['how','How it happened','Supplier involved, data for sale',1,/supplier|third[- ]party|vendor|phishing|credential|dark web|for sale|published|caused by|root cause/i],['full','Everything they hold on you','Your full Article 15 rights',1,/attached|enclosed|retention|retain|purposes|shared with|recipients|copy of (your|the) (personal )?(data|information)/i],['flag','Flag my account for fraud','Extra checks against impersonation',1,/flag|marker|additional (security|checks|verification)|impersonat/i],['min','Delete what they don\'t need','Article 17 erasure',0,/eras|delet|no longer (need|requir)/i],['comp','Reserve compensation','Article 82 claim kept open',0,/compensat|goodwill|payment|redress/i]];
+let store={};try{store=JSON.parse(localStorage.getItem('redress')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('redress',JSON.stringify(store))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const nice=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const plusMonth=d=>{const last=new Date(d.getFullYear(),d.getMonth()+2,0).getDate();return new Date(d.getFullYear(),d.getMonth()+1,Math.min(d.getDate(),last))};
+const listJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
+const S={org:'hargreaves-lansdown',leaked:new Set(LIB[0].leaked),asks:new Set(ASKS.filter(a=>a[3]).map(a=>a[0])),kind:'first',sent:iso(today()),dec:null,view:'respond'};
+const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:''}};
+const me=()=>({n:$('#yName').value.trim()||'[Your full name]',r:$('#yRef').value.trim()||'[number]',a:$('#yAcc').value.trim()});
+
+/* views */
+const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
+function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','casefile'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog()}
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){}}});
+
+function chips(el,items,on,click){el.innerHTML=items.map(i=>`<button type="button" class="chip" data-k="${esc(i.k)}" aria-pressed="${on(i.k)}">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)click(b.dataset.k)}}
+function drawOrgs(){chips($('#orgs'),[...LIB.map(o=>({k:o.id,l:o.name,s:'Breach notice '+nice(parse(o.date))})),{k:'other',l:'Another company',s:'Any breach, anywhere in the UK'}],k=>k===S.org,k=>setOrg(k))}
+function setOrg(k,keep){S.org=k;const o=LIB.find(x=>x.id===k);if(o&&!keep)S.leaked=new Set(o.leaked);$('#custom').classList.toggle('hide',k!=='other');drawOrgs();drawLeaks();render()}
+function drawLeaks(){chips($('#leaks'),DATA.map(d=>({k:d[0],l:d[1]})),k=>S.leaked.has(k),k=>{S.leaked.has(k)?S.leaked.delete(k):S.leaked.add(k);drawLeaks();render()})}
+function drawAsks(){chips($('#asks'),ASKS.map(a=>({k:a[0],l:a[1],s:a[2]})),k=>S.asks.has(k),k=>{S.asks.has(k)?S.asks.delete(k):S.asks.add(k);drawAsks();render()})}
+
+function questions(){
+  const o=org(),fields=DATA.filter(d=>S.leaked.has(d[0])).map(d=>d[2]),q={};
+  q.taken=`A copy of the personal data that was accessed or taken in the incident, field by field${fields.length?' (including '+listJoin(fields)+')':''}.`;
+  q.acc=`Which of my ${o.short} accounts are covered, and as at what date the data${S.leaked.has('balances')?', including balances and holdings,':''} was taken.`;
+  q.time='When the unauthorised access began, when it was discovered, and when it was contained.';
+  q.how='How the access happened, including whether a third-party supplier or customer support tool was involved, and whether any of my data has since been found published or offered for sale.';
+  q.full='A copy of all other personal data you hold about me, the purposes for which it is processed, who it has been shared with, and how long it will be kept.';
+  q.flag='Confirmation that my account is flagged for extra checks against impersonation.';
+  q.min='Which of my personal data you are not legally required to keep, and confirmation that it has been erased under Article 17.';
+  q.comp='Your response to my reservation of the right to claim compensation under Article 82.';
+  return q}
+
+function letter(){
+  const o=org(),y=me(),nd=parse(o.date),sent=parse(S.sent),due=sent?plusMonth(sent):null,Q=questions();
+  if(S.kind==='chase'){
+    return{to:o.email,sub:`Overdue subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`,body:`Dear Data Protection Officer,\n\nOn ${nice(sent)} I made a subject access request under Article 15 of the UK GDPR, from the email address registered to my ${o.short} account, about the data incident you told me about${nd?' on '+nice(nd):''}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nThe one-month deadline for your response was ${nice(due)}. I have not received a full response, and you have not told me of any extension.\n\nPlease send everything I asked for within 7 days. If I do not hear from you by then, I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`}}
+  const q=['taken','acc','time','how','full'].filter(k=>S.asks.has(k)).map(k=>Q[k]);
+  const notice=nd||o.title?`I received your email${nd?' of '+nice(nd):''}${o.title?`, "${o.title}"`:''}, confirming that an unauthorised third party obtained customer data, including my own.`:'I have been told that an unauthorised third party obtained customer data, including my own.';
+  let body=`Dear Data Protection Officer,\n\nI am writing from the email address registered to my ${o.short} account to make a subject access request under Article 15 of the UK GDPR.\n\nName: ${y.n}\n${o.ref}: ${y.r}${y.a?'\nAccounts: '+y.a:''}\n\n${notice}\n\n`;
+  if(q.length)body+='Please provide:\n\n'+q.map((t,i)=>`${i+1}. ${t}`).join('\n\n')+'\n\n';
+  body+=`Please reply within one month, as the UK GDPR requires. I have deliberately not included my date of birth or National Insurance number in this email. If you need anything further to verify my identity, please contact me through ${o.channel}.`;
+  if(S.asks.has('flag'))body+='\n\nPlease also confirm that my account is flagged for extra checks against impersonation, as I am now at higher risk of fraudsters contacting you pretending to be me.';
+  if(S.asks.has('min'))body+='\n\nPlease tell me which of my personal data you are not legally required to keep, and erase it under Article 17 of the UK GDPR.';
+  if(S.asks.has('comp'))body+='\n\nI reserve my right to claim compensation under Article 82 of the UK GDPR for any loss or distress caused by this incident, and I am keeping a record of the time and costs involved.';
+  body+=`\n\nYours faithfully,\n${y.n}`;
+  return{to:o.email,sub:`Subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`,body}}
+
+let L={};
+function render(){
+  const o=org();$('#refLabel').textContent=o.ref;$('#yAcc').placeholder=o.acc||'e.g. current account, savings';
+  L=letter();$('#lTo').textContent=L.to||'add their privacy email in step 1';$('#lSub').textContent=L.sub;$('#lBody').textContent=L.body;
+  $('#sendTo').textContent=L.to?'To: '+L.to:'Add the company\'s privacy email in step 1';$('#mail').href=mailto(L.to,L.sub,L.body);
+  deadline();todo();
+  if($('#remember').checked){store.me={n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value};save()}}
+
+function deadline(){
+  const s=parse($('#sent').value)||today(),d=plusMonth(s),t=today(),left=Math.round((d-t)/864e5),total=Math.round((d-s)/864e5)||1;
+  $('#due').textContent=nice(d);const sm=document.createElement('small');
+  sm.textContent=left>0?`${left} day${left===1?'':'s'} to go. Set a reminder and let the calendar do the remembering.`:left===0?'Today is the deadline.':`Overdue by ${-left} day${left===-1?'':'s'}. Switch to the Chaser letter above.`;
+  $('#due').append(sm);$('#bar').style.width=Math.min(100,Math.max(3,(1-left/total)*100))+'%';
+  const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate()),n=new Date(d);n.setDate(n.getDate()+1);
+  $('#gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Data request: reply due')+'&dates='+f(d)+'/'+f(n)+'&details='+encodeURIComponent('If no full reply, send the chaser letter from Redress.')}
+
+const fmt=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate());
+function cal(evs){const ev=([date,title,desc])=>{const n=new Date(date);n.setDate(n.getDate()+1);return['BEGIN:VEVENT','UID:'+(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random())+'@redress','DTSTAMP:'+fmt(today())+'T090000Z','DTSTART;VALUE=DATE:'+fmt(date),'DTEND;VALUE=DATE:'+fmt(n),'SUMMARY:'+title,'DESCRIPTION:'+desc,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n')};return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Redress//EN',...evs.map(ev),'END:VCALENDAR'].join('\r\n')}
+const shift=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+
+let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d})}catch(e){}
+async function saveFile(filename,data,type,msgEl){try{if(dl){await dl.save({filename,data});return true}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.append(a);a.click();a.remove();return true}catch(e){if(msgEl)msgEl.textContent='The download was blocked here. Use the copy option instead.';return false}}
+const msgOf=el=>el.closest('.send,.step,section,.band,.view').querySelector('.msg');
+
+$('#ics').addEventListener('click',e=>{const s=parse($('#sent').value)||today(),d=plusMonth(s),o=org();saveFile('redress-reminders.ics',cal([[shift(d,-3),'Check for a reply from '+o.short,'Their subject access deadline is in 3 days.'],[d,'Reply due from '+o.short,'No full reply? Open Redress and send the Chaser letter.'],[shift(d,8),'Chaser follow-up: '+o.short,'Still nothing? Complain to the ICO at ico.org.uk/make-a-complaint']]),'text/calendar',msgOf(e.target))});
+
+function todo(){
+  const o=org(),k=S.leaked,items=[];
+  items.push(['scam','Treat every call or email "from '+o.short+'" as a scam',`Hang up, don't click links, and call them back on the number on their website${o.phone?' ('+o.phone+')':''}. Scammers may quote real details to sound genuine.`]);
+  if(k.has('balances'))items.push(['bal','Expect them to know your balance','Someone quoting your holdings proves nothing. It is exactly what was stolen.']);
+  if(k.has('ni')||k.has('dob')||k.has('id'))items.push(['cifas','Register with Cifas Protective Registration','Flags your identity so lenders double-check new applications. About £30 for two years at cifas.org.uk.']);
+  items.push(['credit','Check your three credit reports','Free statutory reports from Experian, TransUnion and Equifax. Look for searches or accounts you don\'t recognise.']);
+  if(o.extra)items.push(['extra',o.extra.t,o.extra.d]);
+  items.push(['2fa','Turn on two-factor authentication','On this account first, then your email, which is the key to everything else.']);
+  if(k.has('pw'))items.push(['pw','Change your password everywhere you reused it','Start with email and banking. A password manager makes this painless.']);
+  if(k.has('bank'))items.push(['bank','Tell your bank','Ask them to watch for new payees and direct debits, and check statements weekly for a while.']);
+  items.push(['sweep','Run the broker sweep','Cut off the lists that let criminals join your leaked data to your address. It\'s in the Broker sweep tab.']);
+  items.push(['family','Warn the people around you','Especially older relatives. Agree a simple rule: never act on a call you didn\'t make.']);
+  items.push(['log','Start your time and cost log','Calls, fees, hours spent. It\'s in the Case file tab, and you may be able to claim them back.']);
+  const ck=store.ck||{},done=items.filter(i=>ck[S.org+i[0]]).length;
+  $('#prog').textContent=`${done} of ${items.length} done. Ticks are saved on this device only.`;
+  $('#todo').innerHTML=items.map(i=>`<label class="item${ck[S.org+i[0]]?' done':''}"><input type="checkbox" data-k="${i[0]}"${ck[S.org+i[0]]?' checked':''}><div><b>${esc(i[1])}</b><span>${esc(i[2])}</span></div></label>`).join('')}
+$('#todo').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;store.ck=store.ck||{};store.ck[S.org+k]=e.target.checked;save();todo()});
+
+const negative=/\bno evidence\b|\bnot\b|\bnever\b|\bwasn't\b|\bweren't\b|\bnone\b/i;
+$('#detect').addEventListener('click',()=>{
+  const t=$('#pasteText').value;if(!t.trim()){$('#found').textContent='Paste the email text first.';return}
+  const sentences=t.split(/(?<=[.!?\n])\s+/).filter(s=>!negative.test(s)),hits=new Set();
+  DATA.forEach(d=>{if(sentences.some(s=>d[3].test(s)))hits.add(d[0])});
+  const o=LIB.find(x=>new RegExp(x.match,'i').test(t));
+  if(o)setOrg(o.id,true);else setOrg('other',true);
+  if(hits.size)S.leaked=hits;
+  const dt=t.match(/\b(\d{1,2})(?:st|nd|rd|th)? (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/i);
+  if(dt&&S.org==='other'){const m=['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(dt[2].toLowerCase());$('#cDate').value=dt[3]+'-'+pad(m+1)+'-'+pad(+dt[1])}
+  const ti=t.match(/["“]([^"”]{8,80})["”]/);if(ti&&S.org==='other'&&!$('#cTitle').value)$('#cTitle').value=ti[1];
+  drawLeaks();render();
+  $('#found').textContent=(o?'Recognised '+o.name+'. ':'Company not in the library yet, so check step 1. ')+(hits.size?'Found '+hits.size+' kinds of data taken. Negative statements like "no evidence of" were ignored.':'No data types spotted, so tick them in step 2.')});
+
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{S.kind=b.dataset.k;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render()}));
+function copy(text,el,m){const done=()=>{if(el)el.textContent=m};const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();try{document.execCommand('copy');done()}catch(e){if(el)el.textContent='Copy blocked here. Press and hold the text to select it.'}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fb);else fb()}
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.copy;copy(k==='body'?L.body:k==='sub'?L.sub:(L.to||''),msgOf(b),k==='body'?'Letter copied. Paste it into a new email.':k==='sub'?'Subject copied.':'Address copied.')}));
+$('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+'#'+S.org,null,'');$('#share').textContent='Link copied'});
+
+/* decoder */
+function decode(){
+  const t=$('#reply').value;if(!t.trim())return;
+  const asked=ASKS.filter(a=>S.asks.has(a[0]));
+  S.dec={res:Object.fromEntries(asked.map(a=>[a[0],a[4].test(t)?'yes':'no'])),flags:[]};
+  if(/extend|extension|further two months|additional two months|complex/i.test(t))S.dec.flags.push('They mention an extension. That is only lawful if the request is complex or numerous, and they must say why. The latest possible date is three months from your request.');
+  if(/manifestly unfounded|excessive|unable to (provide|comply)|refus|exempt/i.test(t))S.dec.flags.push('They seem to refuse or rely on an exemption. They must name it and tell you about your right to complain to the ICO. Ask which exemption, in writing.');
+  if(/verify your identity|proof of (identity|address)|identification|passport|driving licen/i.test(t))S.dec.flags.push('They want ID. Only send it through their secure account messaging, never by plain email, and redact anything they do not need.');
+  if(/fee|charge/i.test(t))S.dec.flags.push('They mention a fee. Subject access requests are free unless manifestly unfounded or excessive.');
+  drawDec()}
+function drawDec(){
+  if(!S.dec){$('#decOut').classList.add('hide');return}
+  const asked=ASKS.filter(a=>a[0]in S.dec.res),yes=asked.filter(a=>S.dec.res[a[0]]==='yes').length;
+  $('#decOut').classList.remove('hide');$('#decScore').textContent=`${yes} of ${asked.length} answered`;
+  $('#decRes').innerHTML=asked.map(a=>`<button type="button" class="ans" data-k="${a[0]}" data-s="${S.dec.res[a[0]]}"><span class="st">${S.dec.res[a[0]]==='yes'?'Answered':'Missing'}</span><span><b>${esc(a[1])}</b><br><span class="note" style="margin:0">${esc(a[2])}</span></span></button>`).join('');
+  $('#decFlags').innerHTML=S.dec.flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('');follow()}
+$('#decode').addEventListener('click',decode);
+$('#decRes').addEventListener('click',e=>{const b=e.target.closest('.ans');if(!b)return;S.dec.res[b.dataset.k]=S.dec.res[b.dataset.k]==='yes'?'no':'yes';drawDec()});
+let F=null;
+function follow(){
+  const o=org(),y=me();$('#fTo').textContent=o.email||'their privacy email';
+  if(!S.dec){F=null;return}
+  const Q=questions(),miss=Object.keys(S.dec.res).filter(k=>S.dec.res[k]==='no'),sent=parse(S.sent),due=plusMonth(sent);
+  const sub=`Incomplete response to my subject access request - ${y.n} - ${o.ref.toLowerCase()} ${y.r}`;
+  const body=miss.length?`Dear Data Protection Officer,\n\nThank you for your reply to my subject access request of ${nice(sent)}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nYour response does not yet cover the following:\n\n${miss.map((k,i)=>`${i+1}. ${Q[k]}`).join('\n\n')}\n\nUnder Article 15 of the UK GDPR this information was due by ${nice(due)}. Please provide it within 14 days, or tell me which exemption you are relying on to withhold it. Otherwise I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`:'They appear to have answered everything you asked. Read their reply carefully, keep a copy in your case file, and tick off anything still outstanding by hand.';
+  F={to:o.email,sub,body};$('#fSub').textContent=miss.length?sub:'Nothing to chase';$('#fBody').textContent=body;$('#fMail').href=mailto(o.email,sub,body)}
+$$('[data-fcopy]').forEach(b=>b.addEventListener('click',()=>{if(F)copy(b.dataset.fcopy==='body'?F.body:F.sub,msgOf(b),'Copied.')}));
+
+/* sweep */
+function brokerLetter(b){
+  const n=$('#sName').value.trim()||'[Your full name]',a=$('#sAddr').value.trim()||'[Your current address]',p=$('#sPrev').value.trim(),e=$('#sEmail').value.trim();
+  const sub=`Objection to direct marketing and erasure request - ${n}`;
+  const body=`Dear Data Protection Officer,\n\nI am writing to exercise my rights under the UK GDPR.\n\nName: ${n}\nCurrent address: ${a.replace(/\n/g,', ')}${p?'\nPrevious addresses: '+p.replace(/\n/g,'; '):''}${e?'\nEmail: '+e:''}\n\n1. Under Article 21(2), I object to the processing of my personal data for direct marketing, including any profiling related to it. This right is absolute.\n\n2. Under Article 17(1)(c), please erase all personal data you hold about me for marketing purposes${b.cra?'. I understand you may lawfully keep credit reference data, and this request covers your marketing and data services only':', including any data published or sold to third parties'}. Please keep only the minimum needed to suppress my details in future.\n\n3. Under Article 19, please tell every organisation you have disclosed my data to about this erasure, and give me a list of them.\n\nPlease confirm within one month that you have done this. I have not included my date of birth, as it should not be needed to find my record.\n\nYours faithfully,\n${n}`;
+  return{to:b.email,sub,body}}
+function drawBrokers(){
+  const sw=store.sweep||{},done=BROKERS.filter(b=>sw[b.id]).length;
+  $('#sProg').textContent=`${done} of ${BROKERS.length} sent. Each one has a month to confirm.`;
+  $('#brokers').innerHTML=BROKERS.map(b=>{const l=brokerLetter(b);return`<div class="bk${sw[b.id]?' sent':''}"><h3>${esc(b.name)}<span class="tag">${sw[b.id]?'Sent '+esc(nice(parse(sw[b.id]))):esc(b.kind)}</span></h3><div class="em">${esc(b.email)}</div>${b.form?`<div class="what">Faster: use their <a href="${b.form}" target="_blank" rel="noopener">online opt-out form</a>, then still send the letter for a paper trail.</div>`:''}<div class="row" style="margin-top:6px"><a class="btn pri" href="${esc(mailto(l.to,l.sub,l.body))}">Email it</a><button class="btn" type="button" data-bc="${b.id}">Copy letter</button><button class="btn" type="button" data-bs="${b.id}">${sw[b.id]?'Undo':'Mark sent'}</button></div></div>`}).join('')}
+$('#brokers').addEventListener('click',e=>{const c=e.target.closest('[data-bc]'),s=e.target.closest('[data-bs]');
+  if(c){const b=BROKERS.find(x=>x.id===c.dataset.bc),l=brokerLetter(b);copy(`To: ${l.to}\nSubject: ${l.sub}\n\n${l.body}`,msgOf(c),'Copied '+b.name+' letter with address and subject.')}
+  if(s){store.sweep=store.sweep||{};const id=s.dataset.bs;store.sweep[id]?delete store.sweep[id]:store.sweep[id]=iso(today());save();drawBrokers()}});
+['#sName','#sAddr','#sPrev','#sEmail'].forEach(s=>$(s).addEventListener('input',()=>{drawBrokers();if($('#sRemember').checked){store.sw={n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value};save()}}));
+$('#sRemember').addEventListener('change',e=>{if(e.target.checked){store.sw={n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value}}else delete store.sw;save()});
+$('#resweep').addEventListener('click',e=>{const d=today();d.setMonth(d.getMonth()+3);saveFile('redress-resweep.ics',cal([[d,'Redress: re-sweep data brokers','Brokers re-buy data. Open Redress and send the sweep again.']]),'text/calendar',msgOf(e.target))});
+
+/* log */
+function drawLog(){
+  const lg=store.log||[];let m=0,c=0;lg.forEach(x=>{m+=+x.m||0;c+=+x.c||0});
+  $('#tMin').textContent=m>=60?(Math.floor(m/60)+'h '+(m%60)+'m'):m+'m';$('#tCost').textContent='£'+c.toFixed(2);$('#tN').textContent=lg.length;
+  $('#logBody').innerHTML=lg.length?lg.map((x,i)=>`<tr><td style="white-space:nowrap">${esc(nice(parse(x.d)))}</td><td>${esc(x.w)}</td><td class="num">${x.m?esc(x.m)+'m':''}</td><td class="num">${x.c?'£'+(+x.c).toFixed(2):''}</td><td><button type="button" data-del="${i}" aria-label="Delete entry">Remove</button></td></tr>`).join(''):'<tr><td colspan="5" class="note">No entries yet. Start with the time you have already spent on this.</td></tr>'}
+$('#logForm').addEventListener('submit',e=>{e.preventDefault();const w=$('#lgWhat').value.trim();if(!w)return;store.log=store.log||[];store.log.push({d:$('#lgDate').value||iso(today()),w,m:$('#lgMin').value,c:$('#lgCost').value});store.log.sort((a,b)=>a.d<b.d?-1:1);save();$('#lgWhat').value=$('#lgMin').value=$('#lgCost').value='';drawLog()});
+$('#logBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){store.log.splice(+b.dataset.del,1);save();drawLog()}});
+
+/* encrypted case file */
+const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[]}}
+async function encrypt(pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(snapshot()))));return JSON.stringify({redress:1,kdf:'PBKDF2-SHA256-600000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
+async function decrypt(txt,pass){const j=JSON.parse(txt),k=await deriveKey(pass,unb64(j.salt));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.ct))))}
+function restore(d){S.org=d.org||S.org;$('#cName').value=d.custom?.n||'';$('#cEmail').value=d.custom?.e||'';$('#cRef').value=d.custom?.r||'';$('#cDate').value=d.custom?.d||'';$('#cTitle').value=d.custom?.t||'';
+  $('#yName').value=d.me?.n||'';$('#yRef').value=d.me?.r||'';$('#yAcc').value=d.me?.a||'';$('#sent').value=d.sent||iso(today());S.sent=$('#sent').value;$('#reply').value=d.reply||'';S.dec=d.dec||null;
+  $('#sName').value=d.sw?.n||'';$('#sAddr').value=d.sw?.a||'';$('#sPrev').value=d.sw?.p||'';$('#sEmail').value=d.sw?.e||'';
+  store.sweep=d.sweep||{};store.ck=d.ck||{};store.log=d.log||[];save();
+  setOrg(S.org,true);S.leaked=new Set(d.leaked||[]);S.asks=new Set(d.asks||[]);drawLeaks();drawAsks();drawDec();render();drawLog()}
+const passOk=(p,m)=>{if(p.length<12){m.textContent='Use a passphrase of at least 12 characters. Four random words works well.';return false}return true};
+$('#export').addEventListener('click',async e=>{const m=msgOf(e.target),p=$('#pass').value;if(!passOk(p,m))return;m.textContent='Encrypting...';const data=await encrypt(p);if(await saveFile('redress-case-'+iso(today())+'.redress',data,'application/json',m))m.textContent='Encrypted case file saved. Lose the passphrase and it cannot be opened, by anyone.'});
+$('#exportCopy').addEventListener('click',async e=>{const m=msgOf(e.target),p=$('#pass').value;if(!passOk(p,m))return;m.textContent='Encrypting...';copy(await encrypt(p),m,'Encrypted text copied. Paste it anywhere you keep notes.')});
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('#impText').value=await f.text()});
+$('#import').addEventListener('click',async e=>{const m=msgOf(e.target);try{restore(await decrypt($('#impText').value.trim(),$('#impPass').value));m.textContent='Case restored. Everything is back where you left it.'}catch(err){m.textContent='Could not open it. Check the passphrase and that the whole file was pasted.'}});
+
+/* wiring */
+['#yName','#yRef','#yAcc','#cName','#cEmail','#cRef','#cDate','#cTitle'].forEach(s=>$(s).addEventListener('input',render));
+$('#sent').addEventListener('input',()=>{S.sent=$('#sent').value;render()});
+$('#remember').addEventListener('change',e=>{if(e.target.checked)render();else{delete store.me;save()}});
+if(store.me){$('#yName').value=store.me.n||'';$('#yRef').value=store.me.r||'';$('#yAcc').value=store.me.a||'';$('#remember').checked=true}
+if(store.sw){$('#sName').value=store.sw.n||'';$('#sAddr').value=store.sw.a||'';$('#sPrev').value=store.sw.p||'';$('#sEmail').value=store.sw.e||'';$('#sRemember').checked=true}
+$('#sent').value=S.sent;$('#lgDate').value=iso(today());
+function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','casefile'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
+addEventListener('hashchange',route);
+drawAsks();setOrg(S.org);route();
+fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});drawOrgs();route()}).catch(()=>{});
+try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

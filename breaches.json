@@ -1,0 +1,19 @@
+[
+  {
+    "id": "example-breach-template",
+    "_comment": "Copy this block, fill it in, and remove the leading underscore fields. Set hidden to false to show it. Hargreaves Lansdown is built into index.html.",
+    "hidden": true,
+    "name": "Company name",
+    "short": "Short name used in letters",
+    "match": "company|domain\\.co\\.uk",
+    "email": "privacy@company.co.uk",
+    "phone": "0000 000 0000",
+    "ref": "Customer number",
+    "acc": "e.g. current account, savings",
+    "date": "2026-01-31",
+    "title": "Title of their breach email",
+    "channel": "secure messages in my online account",
+    "leaked": ["name", "contact"],
+    "extra": {"t": "Optional extra action", "d": "One line on what to do."}
+  }
+]
