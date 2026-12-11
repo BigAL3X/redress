@@ -217,8 +217,6 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 </section>
 <style>
 .chk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-top:18px}
-.pwres{font:600 22px/1.3 "Inter Tight",sans-serif;margin-top:14px}
-.pwres.bad{color:var(--bad)}.pwres.good{color:var(--ok)}
 .how{font-size:14px;color:var(--mute);margin-top:10px}
 @media(max-width:860px){.chk{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -234,13 +232,10 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
         <p class="note">You type your email on their site, not here, so it leaves Redress. It is a trusted service, but that is the trade.</p>
       </div>
       <div class="step">
-        <h3 style="font-size:18px">Check a password, privately</h3>
-        <p class="hint">Find out if a password has ever leaked, without sending it anywhere.</p>
-        <form id="pwForm"><label class="f">Password to check<input id="pw" type="password" autocomplete="off" spellcheck="false"></label>
-        <div class="row"><button class="btn pri" type="submit">Check it</button><label class="check" style="margin:0"><input type="checkbox" id="pwShow">Show</label></div></form>
-        <div class="pwres" id="pwRes" aria-live="polite"></div>
-        <details class="how"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">How is this private?</summary>
-        Your password is turned into a SHA-1 fingerprint on this device. Only the first 5 of its 40 characters go to Have I Been Pwned, which returns hundreds of leaked fingerprints that start the same way, padded with decoys. Redress compares them here. Your password, and even its full fingerprint, never leave your device, and nothing is stored.</details>
+        <h3 style="font-size:18px">Check your passwords, the safe way</h3>
+        <p class="hint">Redress will never ask for a password, and no site you reach from a link should. A good password manager checks every password you save against known breaches and tells you which ones to change.</p>
+        <div class="tools"><a href="https://proton.me/pass" target="_blank" rel="noopener">Proton Pass</a><a href="https://bitwarden.com" target="_blank" rel="noopener">Bitwarden</a></div>
+        <p class="note">Already use one? Look for its breach or security report, such as Pass Monitor in Proton Pass or Reports in Bitwarden.</p>
       </div>
     </div>
   </div>
@@ -560,18 +555,6 @@ function copy(text,el,m){const done=()=>{if(el)el.textContent=m};const fb=()=>{c
 $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.copy;copy(k==='body'?L.body:k==='sub'?L.sub:(L.to||''),msgOf(b),k==='body'?'Letter copied. Paste it into a new email.':k==='sub'?'Subject copied.':'Address copied.')}));
 $('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+'#'+S.org,null,'');$('#share').textContent='Link copied'});
 
-
-/* private password check (k-anonymity) */
-$('#pwShow').addEventListener('change',e=>{$('#pw').type=e.target.checked?'text':'password'});
-$('#pwForm').addEventListener('submit',async e=>{e.preventDefault();const r=$('#pwRes'),v=$('#pw').value;r.className='pwres';if(!v){r.textContent='Type a password first.';return}
-  r.textContent='Checking...';
-  try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-    const res=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'}});if(!res.ok)throw 0;
-    const line=(await res.text()).split('\n').find(l=>l.split(':')[0]===h.slice(5)),n=line?parseInt(line.split(':')[1],10):0;
-    if(n>0){r.className='pwres bad';r.textContent=`Leaked ${n.toLocaleString('en-GB')} time${n===1?'':'s'}. Stop using it everywhere, today.`}
-    else{r.className='pwres good';r.textContent='Not found in any known breach. Keep it unique to one account.'}}
-  catch(err){r.textContent='Could not reach the checker. It works in the installed app at redress-kit.netlify.app.'}
-  $('#pw').value=''});
 
 /* decoder */
 function decode(){
