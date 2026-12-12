@@ -695,13 +695,16 @@ $('#ics').addEventListener('click',e=>{const s=parse($('#sent').value)||today(),
 
 function todo(){
   const o=org(),k=S.leaked,items=[];
-  items.push(['scam','Treat every call or email "from '+o.short+'" as a scam',`Hang up, don't click links, and call them back on the number on their website${o.phone?' ('+o.phone+')':''}. Scammers may quote real details to sound genuine.${o.never?' '+o.never:''}`]);
-  items.push(['report','Know where to report fraud','If something happens, report it to Report Fraud on 0300 123 2040 or at reportfraud.police.uk, then tell the company and your bank.']);
+  items.push(['scam','Treat every call or email "from '+o.short+'" as a scam',`Hang up, don't click links, and call them back on the number on their website${o.phone?' ('+o.phone+')':''}. Scammers may quote real details to sound genuine, and may also pose as your bank or HMRC.${o.never?' '+o.never:''}`]);
+  items.push(['159','Bank calling? Hang up and dial 159','159 connects you safely to almost every UK bank. Use a different phone if you can, as scammers can keep a line open after you hang up.']);
+  items.push(['activity','Check the account for strange activity','Look for logins you do not recognise, a changed email, phone number or address, and messages you did not send.']);
+  items.push(['report','Know where to report fraud','Lost money? Call your bank first. Then report it to Report Fraud on 0300 123 2040 or at reportfraud.police.uk, or to Police Scotland on 101 if you live in Scotland.']);
+  items.push(['nodl','Do not go looking for the leaked files','Fake copies of breach data and sites claiming to show "your leaked details" often carry malware. Use Have I Been Pwned instead.']);
   if(k.has('balances'))items.push(['bal','Expect them to know your balance','Someone quoting your holdings proves nothing. It is exactly what was stolen.']);
   if(k.has('ni')||k.has('dob')||k.has('id'))items.push(['cifas','Register with Cifas Protective Registration','Flags your identity so lenders double-check new applications. About £30 for two years at cifas.org.uk.']);
-  items.push(['credit','Check your three credit reports','Free statutory reports from Experian, TransUnion and Equifax. Look for searches or accounts you don\'t recognise.']);
+  items.push(['credit','Check your bank statements and credit reports','Look for payments, searches or accounts you do not recognise. Statutory credit reports from Experian, TransUnion and Equifax are free.']);
   if(o.extra)items.push(['extra',o.extra.t,o.extra.d]);
-  items.push(['2fa','Turn on two-factor authentication','On this account first, then your email, which is the key to everything else.']);
+  items.push(['2fa','Turn on two-factor authentication','On this account first, then your email and bank. Use a passkey where offered, and if you reused this account\'s password anywhere, change it there too.']);
   if(k.has('pw'))items.push(['pw','Change your password everywhere you reused it','Start with email and banking. A password manager makes this painless.']);
   if(k.has('bank'))items.push(['bank','Tell your bank','Ask them to watch for new payees and direct debits, and check statements weekly for a while.']);
   items.push(['sweep','Run the broker sweep','Cut off the lists that let criminals join your leaked data to your address. It\'s in the Broker sweep tab.']);
