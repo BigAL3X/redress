@@ -4,19 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redress</title>
-<meta name="claude:search" content="Redress is a private, browser-only toolkit for people caught up in a company data breach. It writes UK GDPR subject access, chaser and follow-up letters, decodes the company's reply to spot unanswered questions, sweeps data brokers and credit agencies with opt-out letters, and keeps an encrypted case file with a cost log. Clean white stationery look with an ultramarine accent, like a bank-grade letter writer or breach response kit.">
+<meta name="claude:search" content="Redress is a private, browser-only toolkit for people caught up in a company data breach. It writes UK and EU GDPR subject access, chaser and follow-up letters, decodes the company reply, sweeps data brokers, adapts a privacy toolkit into prevention steps and keeps an encrypted case file. It includes a plain-English privacy policy, a delete-everything button and add-to-home-screen instructions, in a clean white stationery look with an ultramarine accent.">
 <meta name="theme-color" content="#2b3cff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+
 <style>
 /* VOICE: calm, exact, reassuring; a private solicitor's desk, not an alarm.
    IDEA: a recorded-delivery letter you sign and send yourself.
    PICTURE: the live letter on real paper, writing itself as you tap.
    COLOUR and TYPE: white ground, ink, one ultramarine; Inter Tight titles, Inter UI, Newsreader letters.
    LAYOUT: four views behind one segmented control; steps left, letter pinned right; stacks on phones. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-tight-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/newsreader-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Newsreader';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/newsreader-latin-500-normal.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c10);--ink:light-dark(#0e1116,#eceef3);--mute:light-dark(#5b6170,#9aa0ad);--line:light-dark(#e4e6eb,#23262e);--panel:light-dark(#f5f6f8,#14161c);--acc:light-dark(#2b3cff,#8e9bff);--accInk:light-dark(#ffffff,#0b0c10);--tint:light-dark(#eef0ff,#1a1d33);--ok:light-dark(#0f7a4a,#5fd39a);--bad:light-dark(#b42318,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -39,6 +46,10 @@ a{color:var(--acc)}
 .intro{padding:clamp(28px,4vw,48px) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
 .intro h1{font-size:clamp(32px,5vw,48px);max-width:17ch}
 .intro p{color:var(--mute);max-width:62ch;margin:14px 0 0;font-size:17px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;align-items:center}
+.trust span{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.trust span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;flex:none}
+.trust a{font-weight:500}
 .nav{max-width:1240px;margin:22px auto 0;padding:0 max(5vw,16px);overflow-x:auto}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:14px;width:max-content}
 .seg button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;color:var(--mute);white-space:nowrap}
@@ -46,11 +57,12 @@ a{color:var(--acc)}
 </style>
 <header class="top">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="6" width="24" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 8l11 8 11-8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="20" r="5" fill="var(--acc)"/></svg>Redress</div>
-  <div class="pill"><span class="dot"></span><span>Runs on this device only</span></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><a class="pill" href="#privacy" style="text-decoration:none"><span class="dot"></span><span>Runs on this device only</span></a><a class="pill" href="#install" style="text-decoration:none;color:var(--acc)">Install app</a></div>
 </header>
 <section class="intro">
   <h1 id="h1">Your data was breached. Your reply is ready in three minutes.</h1>
   <p id="lede">Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.</p>
+  <div class="trust"><span>No account</span><span>No cookies or tracking</span><span>Works in airplane mode</span><a href="#privacy">How Redress keeps you safe</a></div>
 </section>
 <nav class="nav" aria-label="Sections"><div class="seg" role="tablist" id="views">
   <button role="tab" data-v="respond" aria-selected="true">Respond</button>
@@ -81,6 +93,17 @@ label.f{display:grid;gap:6px;font-size:14px;font-weight:500;margin-top:12px}
 .btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.picked{display:flex;align-items:center;gap:12px;border:1px solid var(--acc);background:var(--tint);border-radius:14px;padding:12px 14px}
+.picked b{display:block;font-weight:600}
+.picked small{display:block;color:var(--mute);font-size:13px}
+.picked .sw{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.olist{display:grid;gap:6px;margin-top:8px}
+.olbl{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;text-align:left}
+.opt[aria-selected=true]{border-color:var(--acc)}
+.opt small{color:var(--mute);font-size:13px;white-space:nowrap}
+.opt mark{background:none;color:var(--acc);font-weight:600}
+.opt.other{background:var(--bg);border-style:dashed}
 details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
 .found{font-size:14px;margin-top:10px;color:var(--ok)}
 .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;min-height:44px}
@@ -92,8 +115,10 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 <div class="steps">
   <section class="step">
     <h2><span class="n">1</span>Who leaked your data?</h2>
-    <p class="hint">Pick the company, or paste their breach email and Redress fills everything in.</p>
-    <div class="chips" id="orgs"></div>
+    <p class="hint">Search for the company, or paste their breach email and Redress fills everything in.</p>
+    <div class="picked" id="picked" aria-live="polite"></div>
+    <label class="f" style="margin-top:14px"><span id="orgCount">Search the breach library</span><input id="orgQ" type="search" placeholder="Start typing, e.g. Tesco" autocomplete="off" spellcheck="false" aria-controls="orgList"></label>
+    <div class="olist" id="orgList" role="listbox" aria-label="Companies"></div>
     <details class="paste">
       <summary>Paste their breach email instead</summary>
       <label class="f">Breach notification text<textarea id="pasteText" placeholder="Paste the email the company sent you"></textarea></label>
@@ -124,6 +149,8 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     </div>
     <label class="f">Accounts held (optional)<input id="yAcc" placeholder="e.g. ISA, SIPP"></label>
     <div class="guard"><span aria-hidden="true">●</span><span>Never type your date of birth or National Insurance number into an email. Redress never asks for them, and your letter says so on purpose.</span></div>
+    <label class="check"><input type="checkbox" id="former">I'm a former customer, my account is closed</label>
+    <label class="f hide" id="closedWrap">Roughly when did you close it? (optional)<input id="yClosed" placeholder="e.g. 2019"></label>
     <label class="check"><input type="checkbox" id="remember">Remember my details on this device</label>
   </section>
   <section class="step">
@@ -151,7 +178,9 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-k="first">First request</button>
     <button class="tab" role="tab" aria-selected="false" data-k="chase">Chaser</button>
+    <button class="tab" role="tab" aria-selected="false" data-k="minimise">Minimise</button>
   </div>
+  <p class="note hide" id="minNote" style="margin:0">Asks them to separate what the law makes them keep from what they keep by choice, delete the rest, and lock down the remainder. Works for any company, breached or not.</p>
   <article class="paper" aria-label="Your letter">
     <div class="seal" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="meta"><div>To <b id="lTo"></b></div><div>Subject <b id="lSub"></b></div></div>
@@ -161,6 +190,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     <h3>Send it from your own email</h3>
     <p class="hint">Use the address registered with the company, so they know it's you.</p>
     <div class="addr" id="sendTo"></div>
+    <p class="note hide" id="formNote"></p>
     <div class="row">
       <a class="btn pri" id="mail" href="#">Open in my email app</a>
       <button class="btn" type="button" data-copy="body">Copy letter</button>
@@ -199,12 +229,12 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     </div>
     <div>
       <label class="f">I sent my request on<input type="date" id="sent"></label>
-      <p class="note">UK GDPR gives them one calendar month. Complicated requests can be extended by up to two more months, but they must tell you within the first month.</p>
+      <p class="note">Data protection law gives them one calendar month. Complicated requests can be extended by up to two more months, but they must tell you within the first month.</p>
       <div class="row">
         <button class="btn pri" type="button" id="ics">Add reminders to my calendar</button>
         <a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a>
       </div>
-      <p class="note msg" aria-live="polite">The Google link carries only the date and a generic title. Still nothing a week after your chaser? <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Complain to the ICO</a>.</p>
+      <p class="note msg" aria-live="polite">The Google link carries only the date and a generic title. Still nothing a week after your chaser? <a id="regLink" href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Complain to the regulator</a>.</p>
     </div>
   </div>
 </section>
@@ -412,13 +442,96 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 </div>
 
 <style>
+.doc{max-width:760px}
+.doc h2{font-size:clamp(22px,3vw,26px);margin-top:34px}
+.doc p,.doc li{color:var(--ink);font-size:16.5px;max-width:68ch}
+.doc ul{padding-left:20px}
+.doc li{margin:6px 0}
+.promise{display:grid;gap:10px;margin-top:8px}
+.promise div{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--panel)}
+.promise b{display:block}
+.promise span{color:var(--mute);font-size:15px}
+.danger{border-color:var(--bad)!important;color:var(--bad)!important}
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.os .step.mine{border-color:var(--acc);background:var(--tint)}
+.os ol{padding-left:20px;margin:10px 0 0}
+.os li{margin:8px 0}
+@media(max-width:860px){.os{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-privacy" class="hide">
+<div class="view doc">
+  <p class="note">Last updated 11 December 2026</p>
+  <div class="promise">
+    <div><span class="dot" style="margin-top:7px"></span><span><b>Redress never sees what you type</b>There is no server behind it, no account and no database. Your letters are built on your screen, by your browser.</span></div>
+    <div><span class="dot" style="margin-top:7px"></span><span><b>No cookies, analytics, trackers or ads</b>No third-party scripts and no third-party fonts. The page is locked so it cannot send data to any other server.</span></div>
+    <div><span class="dot" style="margin-top:7px"></span><span><b>What you save stays on this device</b>Ticks, your cost log and anything you ask it to remember live in your browser. You can delete all of it at the bottom of this page.</span></div>
+  </div>
+  <h2>Who runs Redress</h2>
+  <p>Redress is an independent, open-source project by <a href="https://x.com/DWBB1984" target="_blank" rel="noopener">@DWBB1984</a>, built after the Hargreaves Lansdown breach. It is not a company, a law firm, or connected to any organisation it names. Questions or problems: <a href="https://github.com/BigAL3X/redress/issues" target="_blank" rel="noopener">open an issue on GitHub</a> or message on X.</p>
+  <h2>What happens to what you type</h2>
+  <p>Everything runs as code inside your own browser. Your name, reference number and the letter itself exist only on your screen until you choose to send the letter yourself. Redress never asks for your date of birth, National Insurance number, bank details or passwords, and you should never type them in.</p>
+  <h2>What is stored on your device</h2>
+  <ul>
+    <li><b>Always:</b> checklist ticks, Prevent ticks and level, broker sweep dates, and your time and cost log.</li>
+    <li><b>Only if you tick "Remember":</b> your name, reference number and accounts, and the name and address used for the broker sweep.</li>
+    <li><b>Never stored:</b> pasted emails and replies, and the letters themselves. These disappear when you close the page, unless you save an encrypted case file.</li>
+  </ul>
+  <p>This lives in your browser's local storage. It is not sent anywhere, but anyone using your unlocked device could see it, so keep your phone locked.</p>
+  <h2>What leaves your device, and only when you tap</h2>
+  <ul>
+    <li><b>Email buttons</b> open your own email app with the letter filled in. You review it and press send. Redress cannot send anything itself.</li>
+    <li><b>Calendar reminders</b> are saved as a file to your device. The Google Calendar button opens Google with only a date and a generic title.</li>
+    <li><b>Encrypted case files</b> are locked with your passphrase before they are saved. Without the passphrase, nobody can open them, including us.</li>
+    <li><b>Links</b> to other sites, such as Have I Been Pwned, Cifas, regulators or recommended tools, take you to those sites, and their own privacy policies apply.</li>
+  </ul>
+  <h2>Hosting</h2>
+  <p>The page's files are served by Netlify. Like any web host, Netlify may keep basic technical logs, such as IP addresses and which files were requested, to run and secure its service. Redress does not use Netlify Analytics or any other analytics. See <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener">Netlify's privacy policy</a>.</p>
+  <h2>Don't trust, verify</h2>
+  <p>Load Redress, switch on airplane mode, and use it. It still works, because nothing needs to be sent. On a computer, open your browser's developer tools and watch the Network tab: after the page loads, nothing goes out. Every line of code is public on <a href="https://github.com/BigAL3X/redress" target="_blank" rel="noopener">GitHub</a>, with every change on record.</p>
+  <h2>Your rights</h2>
+  <p>Because Redress holds no data about you, there is nothing for us to access, correct or delete. Your data is on your device and under your control.</p>
+  <h2>Delete everything on this device</h2>
+  <p>This wipes everything Redress has stored in this browser: remembered details, ticks, sweep dates, your cost log and the offline copy. It cannot be undone, so save an encrypted case file first if you want to keep anything.</p>
+  <div class="row"><button class="btn danger" type="button" id="wipe">Delete everything on this device</button></div>
+  <p class="note msg" aria-live="polite"></p>
+  <h2>Changes</h2>
+  <p>Any change to this policy is published on GitHub with the date. Redress is a toolkit, not legal advice.</p>
+</div>
+</div>
+
+<div id="v-install" class="hide">
+<div class="view">
+  <p class="hint" id="instState" style="font-size:16px"></p>
+  <div class="row hide" id="instRow"><button class="btn pri" type="button" id="instBtn">Install Redress</button></div>
+  <div class="os">
+    <section class="step" data-os="ios"><h3 style="font-size:18px">iPhone and iPad</h3><ol>
+      <li>Open <b>redress-kit.netlify.app</b> in <b>Safari</b>.</li>
+      <li>Tap the <b>Share</b> button, the square with an arrow pointing up.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+      <p class="note">Installed this way, iOS keeps your saved progress. Safari can clear data for websites you have not visited in a while.</p></section>
+    <section class="step" data-os="android"><h3 style="font-size:18px">Android</h3><ol>
+      <li>Open <b>redress-kit.netlify.app</b> in <b>Chrome</b>.</li>
+      <li>Tap the <b>three dots</b> menu at the top right.</li>
+      <li>Tap <b>Add to Home screen</b> or <b>Install app</b>, then confirm.</li></ol></section>
+    <section class="step" data-os="desktop"><h3 style="font-size:18px">Computer</h3><ol>
+      <li>Open <b>redress-kit.netlify.app</b> in <b>Chrome</b> or <b>Edge</b>.</li>
+      <li>Click the <b>install icon</b> at the right of the address bar.</li>
+      <li>Click <b>Install</b>. Redress opens in its own window.</li></ol>
+      <p class="note">On a Mac with Safari: File, then Add to Dock.</p></section>
+  </div>
+  <p class="note" style="margin-top:18px">Once installed, Redress opens like an app and works without signal. Nothing is downloaded from an app store, and it needs no permissions.</p>
+</div>
+</div>
+
+<style>
 .foot{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 </style>
 <footer class="foot">
   <div class="wrap">
-    <span>Redress keeps no server, no account and no analytics. It is a toolkit, not legal advice.</span>
-    <button class="btn" type="button" id="share">Copy link to this breach kit</button>
+    <div style="display:grid;gap:8px;max-width:640px"><span>Redress keeps no server, no account and no analytics. It is a toolkit, not legal advice.</span><span>Open source: <a href="https://github.com/BigAL3X/redress" target="_blank" rel="noopener">read every line on GitHub</a>. Prevent section adapted from the <a href="https://x.com/bitcoinpolicyuk" target="_blank" rel="noopener">Bitcoin Policy UK</a> Privacy Toolkit.</span>
+<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc)">Don't trust, verify</summary>The site's security rules block it from connecting to anything but itself, so it cannot send what you type anywhere. To see for yourself on a computer: open your browser's developer tools, choose the Network tab, then use Redress. Apart from loading the page and its fonts, you will see no requests at all.</details></div>
+    <div class="row" style="margin:0"><a class="btn" href="#privacy">Privacy</a><a class="btn" href="#install">Install app</a><button class="btn" type="button" id="share">Copy link to this breach kit</button></div>
   </div>
 </footer>
 
@@ -426,7 +539,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',leaked:['name','dob','ni','nat','contact','address','balances'],never:'HL says it will never ask you to install software or share your screen, move money to another account, give your full login or secure number, or pay through a link.',extra:{t:'Claim your free credit monitoring by 20 March 2027',d:'HL is offering 12 months of TransUnion TrueIdentity free. Type the TransUnion address yourself rather than tapping an emailed link, as scammers will copy that email. Sign-ups have been slow, and your free statutory credit reports work meanwhile.'}}];
+let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/',leaked:['name','dob','ni','nat','contact','address','balances'],never:'HL says it will never ask you to install software or share your screen, move money to another account, give your full login or secure number, or pay through a link.',extra:{t:'Claim your free credit monitoring by 20 March 2027',d:'HL is offering 12 months of TransUnion TrueIdentity free. Type the TransUnion address yourself rather than tapping an emailed link, as scammers will copy that email. Sign-ups have been slow, and your free statutory credit reports work meanwhile.'}},{id:'ryanair',name:'Ryanair',short:'Ryanair',match:'ryanair|apexx',email:'DPO@ryanair.com',form:'https://help.ryanair.com/hc/en-gb/sections/32058153074577-Data-Protection',phone:'',ref:'Booking reference',acc:'e.g. the booking affected',date:'2026-12-11',title:'',channel:'my myRyanair account or the email address linked to my bookings',notice:'Your public statement of 11 December 2026 confirmed that a data breach at your third-party payment provider, APEXX, affected the names, contact details and booking references of around 500,000 passengers. I am writing to find out whether my data was included.',law:'GDPR',reg:'Data Protection Commission (Ireland)',regUrl:'https://www.dataprotection.ie',leaked:['name','contact','booking'],extra:{t:'Expect fake refund and compensation messages',d:'Scammers now hold your name, contact details and booking reference, so messages quoting them will look real. Never pay or give card details from a message. Check bookings only by typing ryanair.com yourself.'}}];
 const BROKERS=[
  {id:'experian',name:'Experian',kind:'Credit agency and marketing',email:'uk.dpo@experian.com',form:'https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',cra:1},
  {id:'equifax',name:'Equifax',kind:'Credit agency and marketing',email:'UKDPO@equifax.com',cra:1},
@@ -434,8 +547,8 @@ const BROKERS=[
  {id:'caci',name:'CACI (Ocean database)',kind:'Marketing broker',email:'compliance@caci.co.uk'},
  {id:'acxiom',name:'Acxiom UK',kind:'Marketing broker',email:'dataprotection@acxiom.com'},
  {id:'192',name:'192.com',kind:'People search site',email:'feedback@192.com',form:'https://www.192.com/c01/new-request/'}];
-const DATA=[['name','Name','name',/\bname\b/i],['dob','Date of birth','date of birth',/date of birth|\bdob\b/i],['ni','National Insurance number','National Insurance number',/national insurance|\bni number\b/i],['contact','Email and phone','contact details',/contact (information|details)|email address|phone number|telephone/i],['address','Home address','home address',/(home|postal|residential) address|^\s*address\s*$/im],['nat','Nationality','nationality',/nationall?ity/i],['balances','Balances and holdings','account balances and holdings',/balance|holding/i],['bank','Bank details','bank account details',/bank (account|details)|sort code/i],['id','ID documents','copies of identity documents',/passport|driving licen|identity document/i],['pw','Passwords','passwords or security details',/password|security question/i]];
-const ASKS=[['taken','Exactly what was taken','The data, field by field',1,/date of birth|national insurance|field|categor|the (personal )?data (that was |which was )?(accessed|taken|obtained|affected)|included your/i],['acc','Which accounts, and when','Accounts affected and data date',1,/\baccounts?\b|\bisa\b|\bsipp\b|as at|valuation/i],['time','The timeline','Began, discovered, contained',1,/discover|identified|contain|began|started|first became aware|on \d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i],['how','How it happened','Supplier involved, data for sale',1,/supplier|third[- ]party|vendor|phishing|credential|dark web|for sale|published|caused by|root cause/i],['full','Everything they hold on you','Your full Article 15 rights',1,/attached|enclosed|retention|retain|purposes|shared with|recipients|copy of (your|the) (personal )?(data|information)/i],['flag','Flag my account for fraud','Extra checks against impersonation',1,/flag|marker|additional (security|checks|verification)|impersonat/i],['transfer','Lock transfers out','No transfer without a phone call',1,/transfer|phone (you|call)|call you|contact you by (phone|telephone)/i],['min','Delete what they don\'t need','Article 17 erasure',0,/eras|delet|no longer (need|requir)/i],['comp','Reserve compensation','Article 82 claim kept open',0,/compensat|goodwill|payment|redress/i]];
+const DATA=[['name','Name','name',/\bname\b/i],['dob','Date of birth','date of birth',/date of birth|\bdob\b/i],['ni','National Insurance number','National Insurance number',/national insurance|\bni number\b/i],['contact','Email and phone','contact details',/contact (information|details)|email address|phone number|telephone/i],['address','Home address','home address',/(home|postal|residential) address|^\s*address\s*$/im],['nat','Nationality','nationality',/nationall?ity/i],['booking','Booking reference','booking reference numbers',/booking ref/i],['health','Health information','health or medical information, including consultations and prescriptions',/health (information|data|record)|medical|prescription|consultation/i],['natid','National ID number','national identity numbers',/personal (identity|id) number|national register|personnummer|national id(entity)? (number|card)/i],['balances','Balances and holdings','account balances and holdings',/balance|holding/i],['bank','Bank details','bank account details',/bank (account|details)|sort code/i],['id','ID documents','copies of identity documents',/passport|driving licen|identity document/i],['pw','Passwords','passwords or security details',/password|security question/i]];
+const ASKS=[['taken','Exactly what was taken','The data, field by field',1,/date of birth|national insurance|field|categor|the (personal )?data (that was |which was )?(accessed|taken|obtained|affected)|included your/i],['acc','Which accounts, and when','Accounts affected and data date',1,/\baccounts?\b|\bisa\b|\bsipp\b|as at|valuation/i],['time','The timeline','Began, discovered, contained',1,/discover|identified|contain|began|started|first became aware|on \d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i],['how','How it happened','Supplier or AI involved, data for sale',1,/supplier|third[- ]party|vendor|phishing|credential|dark web|for sale|published|caused by|root cause|chatbot|artificial intelligence|\bAI\b|automated/i],['full','Everything they hold on you','Your full Article 15 rights',1,/attached|enclosed|retention|retain|purposes|shared with|recipients|copy of (your|the) (personal )?(data|information)/i],['flag','Flag my account for fraud','Extra checks against impersonation',1,/flag|marker|additional (security|checks|verification)|impersonat/i],['transfer','Lock transfers out','No transfer without a phone call',1,/transfer|phone (you|call)|call you|contact you by (phone|telephone)/i],['min','Delete what they don\'t need','Article 17 erasure',0,/eras|delet|no longer (need|requir)/i],['retain','Why they still have my data','Legal basis and how long they keep it',0,/retain|retention|keep (your|the) (personal )?(data|information)|legal (obligation|basis)|regulatory requirement|years after/i],['comp','Reserve compensation','Article 82 claim kept open',0,/compensat|goodwill|payment|redress/i]];
 let store={};try{store=JSON.parse(localStorage.getItem('redress')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('redress',JSON.stringify(store))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
@@ -447,16 +560,32 @@ const plusMonth=d=>{const last=new Date(d.getFullYear(),d.getMonth()+2,0).getDat
 const listJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
 const S={org:'hargreaves-lansdown',leaked:new Set(LIB[0].leaked),asks:new Set(ASKS.filter(a=>a[3]).map(a=>a[0])),kind:'first',sent:iso(today()),dec:null,view:'respond'};
-const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:''}};
-const me=()=>({n:$('#yName').value.trim()||'[Your full name]',r:$('#yRef').value.trim()||'[number]',a:$('#yAcc').value.trim()});
+const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:'',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/'}};
+const me=()=>{const f=$('#former').checked,r=$('#yRef').value.trim();return{n:$('#yName').value.trim()||'[Your full name]',r:r||(f?'not known':'[number]'),a:$('#yAcc').value.trim(),f,c:$('#yClosed').value.trim()}};
 
 /* views */
-const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],prevent:['Make the next breach hurt less.','Pick how far you want to go. Four levels, from ten minutes to a full rebuild, adapted from the Bitcoin Policy UK Privacy Toolkit and matched to what leaked.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
-function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','prevent','casefile'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog();if(v==='prevent')drawPrevent()}
+const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],prevent:['Make the next breach hurt less.','Pick how far you want to go. Four levels, from ten minutes to a full rebuild, adapted from the Bitcoin Policy UK Privacy Toolkit and matched to what leaked.'],privacy:['Your data stays yours.','Redress has no server, no account and no tracking. Here is exactly what happens to what you type, in plain English.'],install:['Keep Redress on your home screen.','Install it like an app in a few taps. It opens instantly, works offline and keeps your progress on your device.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
+function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','prevent','casefile','privacy','install'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog();if(v==='prevent')drawPrevent();if(v==='install')drawInstall();scrollTo({top:0})}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){}}});
 
 function chips(el,items,on,click){el.innerHTML=items.map(i=>`<button type="button" class="chip" data-k="${esc(i.k)}" aria-pressed="${on(i.k)}">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)click(b.dataset.k)}}
-function drawOrgs(){chips($('#orgs'),[...LIB.map(o=>({k:o.id,l:o.name,s:'Breach notice '+nice(parse(o.date))})),{k:'other',l:'Another company',s:'Any breach, anywhere in the UK'}],k=>k===S.org,k=>setOrg(k))}
+const orgLabel=o=>o.name.replace(/\s+(Stores Limited|Limited|Ltd|SA\/NV|AB|B\.V\.|GmbH.*|SE|LLP|plc)(?=\s|$)/i,'').replace(/^MQ Marqet$/,'MQ').replace(/\.com$/,'');
+const orgSub=o=>(o.law==='UK GDPR'?'UK':'EU')+', '+nice(parse(o.date));
+function score(o,q){if(!q)return 0;const L=orgLabel(o).toLowerCase(),S2=(o.short||'').toLowerCase();if(L.startsWith(q)||S2.startsWith(q))return 1;if((' '+L+' '+S2).includes(' '+q))return 2;if(L.includes(q))return 3;try{if(q.length>2&&new RegExp(o.match,'i').test(q))return 4}catch(e){}return 0}
+function hit(o,q){return !q||score(o,q)>0}
+function hl(txt,q){const i=q?txt.toLowerCase().indexOf(q):-1;return i<0?esc(txt):esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
+function drawOrgs(){
+  const o=LIB.find(x=>x.id===S.org);
+  $('#picked').innerHTML=o?`<span class="sw"></span><span><b>${esc(orgLabel(o))}</b><small>${o.law==='UK GDPR'?'UK':'EU'} breach, announced ${esc(nice(parse(o.date)))}</small></span>`:`<span class="sw"></span><span><b>Another company</b><small>Fill in their details below</small></span>`;
+  $('#orgCount').textContent=`Search ${LIB.length} breaches in the library`;
+  const q=$('#orgQ').value.trim().toLowerCase(),res=q?LIB.filter(x=>hit(x,q)).sort((a,b)=>score(a,q)-score(b,q)):LIB.slice(0,4);
+  const head=q?(res.length?`${res.length} match${res.length===1?'':'es'}`:'No match in the library yet'):'Most recent breaches';
+  $('#orgList').innerHTML=`<p class="olbl">${head}</p>`+res.slice(0,8).map(x=>`<button type="button" class="opt" role="option" data-k="${esc(x.id)}" aria-selected="${x.id===S.org}"><span>${hl(orgLabel(x),q)}</span><small>${esc(orgSub(x))}</small></button>`).join('')+`<button type="button" class="opt other" role="option" data-k="other" aria-selected="${S.org==='other'}"><span>${q&&!res.length?'Use "'+esc($('#orgQ').value.trim())+'" as another company':'Not listed? Use another company'}</span><small>Any UK or EU firm</small></button>`}
+$('#orgList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,typed=$('#orgQ').value.trim();
+  if(k==='other'&&typed&&!LIB.some(x=>hit(x,typed.toLowerCase()))&&!$('#cName').value)$('#cName').value=typed;
+  $('#orgQ').value='';setOrg(k);if(k==='other')$('#cName').focus()});
+$('#orgQ').addEventListener('input',drawOrgs);
+$('#orgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=$('#orgList .opt');if(f)f.click()}});
 function setOrg(k,keep){S.org=k;const o=LIB.find(x=>x.id===k);if(o&&!keep)S.leaked=new Set(o.leaked);$('#custom').classList.toggle('hide',k!=='other');drawOrgs();drawLeaks();render()}
 function drawLeaks(){chips($('#leaks'),DATA.map(d=>({k:d[0],l:d[1]})),k=>S.leaked.has(k),k=>{S.leaked.has(k)?S.leaked.delete(k):S.leaked.add(k);drawLeaks();render()})}
 function drawAsks(){chips($('#asks'),ASKS.map(a=>({k:a[0],l:a[1],s:a[2]})),k=>S.asks.has(k),k=>{S.asks.has(k)?S.asks.delete(k):S.asks.add(k);drawAsks();render()})}
@@ -466,37 +595,45 @@ function questions(){
   q.taken=`A copy of the personal data that was accessed or taken in the incident, field by field${fields.length?' (including '+listJoin(fields)+')':''}.`;
   q.acc=`Which of my ${o.short} accounts are covered, and as at what date the data${S.leaked.has('balances')?', including balances and holdings,':''} was taken.`;
   q.time='When the unauthorised access began, when it was discovered, and when it was contained.';
-  q.how='How the access happened, including whether a third-party supplier or customer support tool was involved, and whether any of my data has since been found published or offered for sale.';
+  q.how='How the access happened, including whether a third-party supplier, customer support tool, AI chatbot or other automated system was involved, what customer data that system could reach, and whether any of my data has since been found published or offered for sale.';
   q.full='A copy of all other personal data you hold about me, the purposes for which it is processed, who it has been shared with, and how long it will be kept.';
   q.flag='Confirmation that my account is flagged for extra checks against impersonation.';
   q.transfer='Written confirmation that no transfer out of any of my accounts will be released without first contacting me by phone on the number you already hold.';
   q.min='Which of my personal data you are not legally required to keep, and confirmation that it has been erased under Article 17.';
+  q.retain=`Why you still hold my personal data${me().c?' after my account closed in '+me().c:' after my account closed'}, the legal basis for keeping it, and how long you intend to keep it.`;
   q.comp='Your response to my reservation of the right to claim compensation under Article 82.';
   return q}
 
 function letter(){
   const o=org(),y=me(),nd=parse(o.date),sent=parse(S.sent),due=sent?plusMonth(sent):null,Q=questions();
+  if(S.kind==='minimise'){
+    const opener=y.f?`I am a former ${o.name} customer${y.c?', and closed my account in '+y.c:''}. I am writing to exercise my rights under the ${o.law}.`:`I am writing from the email address registered to my ${o.short} account to exercise my rights under the ${o.law}.`;
+    const body=`Dear Data Protection Officer,\n\n${opener}\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nI want you to hold only the personal data about me that you genuinely need. Please:\n\n1. Tell me which categories of my personal data you are required by law to keep, naming the specific law or regulation for each (for example anti-money laundering or tax record-keeping rules), and the date each category will be deleted.\n\n2. Erase all other personal data you hold about me under Article 17, because it is no longer necessary for the purpose it was collected for. This includes marketing profiles, optional answers I gave (such as marital or employment status, unless a law requires them), call recordings, chat transcripts and any copies held by your suppliers.\n\n3. For data you must keep, limit access to the staff and systems that need it for that legal purpose, in line with the data minimisation and security principles in Articles 5 and 32. In particular, please confirm it is not accessible to AI chatbots, automated customer service tools or marketing systems.\n\n4. Stop using my data for direct marketing and any related profiling. Under Article 21(2) I object to this, and that right is absolute.\n\n5. Tell me which fields on your forms are optional, so I can withdraw optional information in future.\n\nPlease confirm within one month what you have erased, what you have kept and under which law, and how long you will keep it. I have deliberately not included my date of birth or National Insurance number in this email. If you need to verify my identity, please contact me through ${y.f?'this email address':o.channel}.\n\nYours faithfully,\n${y.n}`;
+    return{to:o.email,sub:`Data minimisation request - ${y.n} - ${o.ref} ${y.r}`,body}}
   if(S.kind==='chase'){
-    return{to:o.email,sub:`Overdue subject access request - ${y.n} - ${o.ref} ${y.r}`,body:`Dear Data Protection Officer,\n\nOn ${nice(sent)} I made a subject access request under Article 15 of the UK GDPR, from the email address registered to my ${o.short} account, about the data incident you told me about${nd?' on '+nice(nd):''}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nThe one-month deadline for your response was ${nice(due)}. I have not received a full response, and you have not told me of any extension.\n\nPlease send everything I asked for within 7 days. If I do not hear from you by then, I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`}}
-  const q=['taken','acc','time','how','full'].filter(k=>S.asks.has(k)).map(k=>Q[k]);
-  const notice=nd||o.title?`I received your email${nd?' of '+nice(nd):''}${o.title?`, "${o.title}"`:''}, confirming that an unauthorised third party obtained customer data, including my own.`:'I have been told that an unauthorised third party obtained customer data, including my own.';
-  let body=`Dear Data Protection Officer,\n\nI am writing from the email address registered to my ${o.short} account to make a subject access request under Article 15 of the UK GDPR.\n\nName: ${y.n}\n${o.ref}: ${y.r}${y.a?'\nAccounts: '+y.a:''}\n\n${notice}\n\n`;
+    return{to:o.email,sub:`Overdue subject access request - ${y.n} - ${o.ref} ${y.r}`,body:`Dear Data Protection Officer,\n\nOn ${nice(sent)} I made a subject access request under Article 15 of the ${o.law}, ${y.f?'as a former '+o.name+' customer':'from the email address registered to my '+o.short+' account'}, about the data incident you told me about${nd?' on '+nice(nd):''}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nThe one-month deadline for your response was ${nice(due)}. I have not received a full response, and you have not told me of any extension.\n\nPlease send everything I asked for within 7 days. If I do not hear from you by then, I will complain to the ${o.reg}.\n\nYours faithfully,\n${y.n}`}}
+  const q=['taken','acc','time','how','retain','full'].filter(k=>S.asks.has(k)).map(k=>Q[k]);
+  const notice=o.notice?o.notice:nd||o.title?`I received your email${nd?' of '+nice(nd):''}${o.title?`, "${o.title}"`:''}, confirming that an unauthorised third party obtained customer data, including my own.`:'I have been told that an unauthorised third party obtained customer data, including my own.';
+  const opener=y.f?`I am a former ${o.name} customer${y.c?', and closed my account in '+y.c:''}. I am writing to make a subject access request under Article 15 of the ${o.law}.`:`I am writing from the email address registered to my ${o.short} account to make a subject access request under Article 15 of the ${o.law}.`;
+  let body=`Dear Data Protection Officer,\n\n${opener}\n\nName: ${y.n}\n${o.ref}: ${y.r}${y.a?'\nAccounts: '+y.a:''}\n\n${notice}\n\n`;
   if(q.length)body+='Please provide:\n\n'+q.map((t,i)=>`${i+1}. ${t}`).join('\n\n')+'\n\n';
-  body+=`Please reply within one month, as the UK GDPR requires. I have deliberately not included my date of birth or National Insurance number in this email. If you need anything further to verify my identity, please contact me through ${o.channel}.`;
+  body+=`Please reply within one month, as the ${o.law} requires. I have deliberately not included my date of birth or National Insurance number in this email. If you need anything further to verify my identity, please contact me through ${y.f?'this email address, as I no longer have access to my online account':o.channel}.`;
   if(S.asks.has('flag'))body+='\n\nPlease also confirm that my account is flagged for extra checks against impersonation, as I am now at higher risk of fraudsters contacting you pretending to be me.';
   if(S.asks.has('transfer'))body+='\n\nPlease also confirm in writing that no transfer out of any of my accounts, including to another provider, will be released without you first contacting me by phone on the number you already hold. If any accounts are linked to mine, such as family or joint accounts, please apply the same protection to them.';
-  if(S.asks.has('min'))body+='\n\nPlease tell me which of my personal data you are not legally required to keep, and erase it under Article 17 of the UK GDPR.';
-  if(S.asks.has('comp'))body+='\n\nI reserve my right to claim compensation under Article 82 of the UK GDPR for any loss or distress caused by this incident, and I am keeping a record of the time and costs involved.';
+  if(S.asks.has('min'))body+='\n\nPlease tell me which of my personal data you are not legally required to keep, and erase it under Article 17 of the '+o.law+'.';
+  if(S.asks.has('comp'))body+='\n\nI reserve my right to claim compensation under Article 82 of the '+o.law+' for any loss or distress caused by this incident, and I am keeping a record of the time and costs involved.';
   body+=`\n\nYours faithfully,\n${y.n}`;
   return{to:o.email,sub:`Subject access request - ${y.n} - ${o.ref} ${y.r}`,body}}
 
 let L={};
 function render(){
   const o=org();$('#refLabel').textContent=o.ref;$('#yAcc').placeholder=o.acc||'e.g. current account, savings';
+  $('#minNote').classList.toggle('hide',S.kind!=='minimise');
   L=letter();$('#lTo').textContent=L.to||'add their privacy email in step 1';$('#lSub').textContent=L.sub;$('#lBody').textContent=L.body;
+  {const fn=$('#formNote');if(o.form){fn.classList.remove('hide');fn.innerHTML='';fn.append(o.name+' also has an online data request form. The email keeps your own dated copy, so send that too. ');const a=document.createElement('a');a.href=o.form;a.target='_blank';a.rel='noopener';a.textContent='Open their form';fn.append(a)}else fn.classList.add('hide');const rl=$('#regLink');if(rl){rl.href=o.regUrl;rl.textContent='Complain to the '+o.reg}}
   $('#sendTo').textContent=L.to?'To: '+L.to:'Add the company\'s privacy email in step 1';$('#mail').href=mailto(L.to,L.sub,L.body);
   deadline();todo();
-  if($('#remember').checked){store.me={n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value};save()}}
+  if($('#remember').checked){store.me={n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,c:$('#yClosed').value};save()}}
 
 function deadline(){
   const s=parse($('#sent').value)||today(),d=plusMonth(s),t=today(),left=Math.round((d-t)/864e5),total=Math.round((d-s)/864e5)||1;
@@ -514,7 +651,7 @@ let dl=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl
 async function saveFile(filename,data,type,msgEl){try{if(dl){await dl.save({filename,data});return true}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;document.body.append(a);a.click();a.remove();return true}catch(e){if(msgEl)msgEl.textContent='The download was blocked here. Use the copy option instead.';return false}}
 const msgOf=el=>el.closest('.send,.step,section,.band,.view').querySelector('.msg');
 
-$('#ics').addEventListener('click',e=>{const s=parse($('#sent').value)||today(),d=plusMonth(s),o=org();saveFile('redress-reminders.ics',cal([[shift(d,-3),'Check for a reply from '+o.short,'Their subject access deadline is in 3 days.'],[d,'Reply due from '+o.short,'No full reply? Open Redress and send the Chaser letter.'],[shift(d,8),'Chaser follow-up: '+o.short,'Still nothing? Complain to the ICO at ico.org.uk/make-a-complaint']]),'text/calendar',msgOf(e.target))});
+$('#ics').addEventListener('click',e=>{const s=parse($('#sent').value)||today(),d=plusMonth(s),o=org();saveFile('redress-reminders.ics',cal([[shift(d,-3),'Check for a reply from '+o.short,'Their subject access deadline is in 3 days.'],[d,'Reply due from '+o.short,'No full reply? Open Redress and send the Chaser letter.'],[shift(d,8),'Chaser follow-up: '+o.short,'Still nothing? Complain to the '+o.reg+' at '+o.regUrl]]),'text/calendar',msgOf(e.target))});
 
 function todo(){
   const o=org(),k=S.leaked,items=[];
@@ -580,7 +717,7 @@ function follow(){
   if(!S.dec){F=null;return}
   const Q=questions(),miss=Object.keys(S.dec.res).filter(k=>S.dec.res[k]==='no'),sent=parse(S.sent),due=plusMonth(sent);
   const sub=`Incomplete response to my subject access request - ${y.n} - ${o.ref} ${y.r}`;
-  const body=miss.length?`Dear Data Protection Officer,\n\nThank you for your reply to my subject access request of ${nice(sent)}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nYour response does not yet cover the following:\n\n${miss.map((k,i)=>`${i+1}. ${Q[k]}`).join('\n\n')}\n\nUnder Article 15 of the UK GDPR this information was due by ${nice(due)}. Please provide it within 14 days, or tell me which exemption you are relying on to withhold it. Otherwise I will complain to the Information Commissioner's Office.\n\nYours faithfully,\n${y.n}`:'They appear to have answered everything you asked. Read their reply carefully, keep a copy in your case file, and tick off anything still outstanding by hand.';
+  const body=miss.length?`Dear Data Protection Officer,\n\nThank you for your reply to my subject access request of ${nice(sent)}.\n\nName: ${y.n}\n${o.ref}: ${y.r}\n\nYour response does not yet cover the following:\n\n${miss.map((k,i)=>`${i+1}. ${Q[k]}`).join('\n\n')}\n\nUnder Article 15 of the ${o.law} this information was due by ${nice(due)}. Please provide it within 14 days, or tell me which exemption you are relying on to withhold it. Otherwise I will complain to the ${o.reg}.\n\nYours faithfully,\n${y.n}`:'They appear to have answered everything you asked. Read their reply carefully, keep a copy in your case file, and tick off anything still outstanding by hand.';
   F={to:o.email,sub,body};$('#fSub').textContent=miss.length?sub:'Nothing to chase';$('#fBody').textContent=body;$('#fMail').href=mailto(o.email,sub,body)}
 $$('[data-fcopy]').forEach(b=>b.addEventListener('click',()=>{if(F)copy(b.dataset.fcopy==='body'?F.body:F.sub,msgOf(b),'Copied.')}));
 
@@ -588,7 +725,7 @@ $$('[data-fcopy]').forEach(b=>b.addEventListener('click',()=>{if(F)copy(b.datase
 function brokerLetter(b){
   const n=$('#sName').value.trim()||'[Your full name]',a=$('#sAddr').value.trim()||'[Your current address]',p=$('#sPrev').value.trim(),e=$('#sEmail').value.trim();
   const sub=`Objection to direct marketing and erasure request - ${n}`;
-  const body=`Dear Data Protection Officer,\n\nI am writing to exercise my rights under the UK GDPR.\n\nName: ${n}\nCurrent address: ${a.replace(/\n/g,', ')}${p?'\nPrevious addresses: '+p.replace(/\n/g,'; '):''}${e?'\nEmail: '+e:''}\n\n1. Under Article 21(2), I object to the processing of my personal data for direct marketing, including any profiling related to it. This right is absolute.\n\n2. Under Article 17(1)(c), please erase all personal data you hold about me for marketing purposes${b.cra?'. I understand you may lawfully keep credit reference data, and this request covers your marketing and data services only':', including any data published or sold to third parties'}. Please keep only the minimum needed to suppress my details in future.\n\n3. Under Article 19, please tell every organisation you have disclosed my data to about this erasure, and give me a list of them.\n\nPlease confirm within one month that you have done this. I have not included my date of birth, as it should not be needed to find my record.\n\nYours faithfully,\n${n}`;
+  const body=`Dear Data Protection Officer,\n\nI am writing to exercise my rights under the UK GDPR and, where it applies, the EU GDPR.\n\nName: ${n}\nCurrent address: ${a.replace(/\n/g,', ')}${p?'\nPrevious addresses: '+p.replace(/\n/g,'; '):''}${e?'\nEmail: '+e:''}\n\n1. Under Article 21(2), I object to the processing of my personal data for direct marketing, including any profiling related to it. This right is absolute.\n\n2. Under Article 17(1)(c), please erase all personal data you hold about me for marketing purposes${b.cra?'. I understand you may lawfully keep credit reference data, and this request covers your marketing and data services only':', including any data published or sold to third parties'}. Please keep only the minimum needed to suppress my details in future.\n\n3. Under Article 19, please tell every organisation you have disclosed my data to about this erasure, and give me a list of them.\n\nPlease confirm within one month that you have done this. I have not included my date of birth, as it should not be needed to find my record.\n\nYours faithfully,\n${n}`;
   return{to:b.email,sub,body}}
 function drawBrokers(){
   const sw=store.sweep||{},done=BROKERS.filter(b=>sw[b.id]).length;
@@ -649,11 +786,11 @@ $('#logBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]'
 /* encrypted case file */
 const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[],lvl:store.lvl||'casual',pv:store.pv||{}}}
+function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,c:$('#yClosed').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[],lvl:store.lvl||'casual',pv:store.pv||{}}}
 async function encrypt(pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(snapshot()))));return JSON.stringify({redress:1,kdf:'PBKDF2-SHA256-600000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
 async function decrypt(txt,pass){const j=JSON.parse(txt),k=await deriveKey(pass,unb64(j.salt));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.ct))))}
 function restore(d){S.org=d.org||S.org;$('#cName').value=d.custom?.n||'';$('#cEmail').value=d.custom?.e||'';$('#cRef').value=d.custom?.r||'';$('#cDate').value=d.custom?.d||'';$('#cTitle').value=d.custom?.t||'';
-  $('#yName').value=d.me?.n||'';$('#yRef').value=d.me?.r||'';$('#yAcc').value=d.me?.a||'';$('#sent').value=d.sent||iso(today());S.sent=$('#sent').value;$('#reply').value=d.reply||'';S.dec=d.dec||null;
+  $('#yName').value=d.me?.n||'';$('#former').checked=!!d.me?.f;$('#yClosed').value=d.me?.c||'';$('#closedWrap').classList.toggle('hide',!d.me?.f);$('#yRef').value=d.me?.r||'';$('#yAcc').value=d.me?.a||'';$('#sent').value=d.sent||iso(today());S.sent=$('#sent').value;$('#reply').value=d.reply||'';S.dec=d.dec||null;
   $('#sName').value=d.sw?.n||'';$('#sAddr').value=d.sw?.a||'';$('#sPrev').value=d.sw?.p||'';$('#sEmail').value=d.sw?.e||'';
   store.sweep=d.sweep||{};store.ck=d.ck||{};store.log=d.log||[];store.lvl=d.lvl||'casual';store.pv=d.pv||{};save();
   setOrg(S.org,true);S.leaked=new Set(d.leaked||[]);S.asks=new Set(d.asks||[]);drawLeaks();drawAsks();drawDec();render();drawLog()}
@@ -663,17 +800,39 @@ $('#exportCopy').addEventListener('click',async e=>{const m=msgOf(e.target),p=$(
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('#impText').value=await f.text()});
 $('#import').addEventListener('click',async e=>{const m=msgOf(e.target);try{restore(await decrypt($('#impText').value.trim(),$('#impPass').value));m.textContent='Case restored. Everything is back where you left it.'}catch(err){m.textContent='Could not open it. Check the passphrase and that the whole file was pasted.'}});
 
+
+/* privacy: delete everything */
+let wipeArmed=false;
+$('#wipe').addEventListener('click',async e=>{const m=msgOf(e.target);
+  if(!wipeArmed){wipeArmed=true;e.target.textContent='Tap again to confirm';m.textContent='This cannot be undone.';setTimeout(()=>{wipeArmed=false;e.target.textContent='Delete everything on this device'},6000);return}
+  try{localStorage.removeItem('redress')}catch(err){}
+  try{if(window.caches){for(const k of await caches.keys())if(k.startsWith('redress'))await caches.delete(k)}}catch(err){}
+  try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(err){}
+  store={};$$('input:not([type=checkbox]):not([type=date]):not([type=file]),textarea').forEach(i=>i.value='');$$('#remember,#sRemember').forEach(c=>c.checked=false);
+  S.dec=null;e.target.textContent='Deleted';m.textContent='Everything Redress stored on this device has been deleted.';render();drawDec()});
+/* install */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(S.view==='install')drawInstall()});
+$('#instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;drawInstall()});
+function drawInstall(){
+  const ua=navigator.userAgent,os=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(ua)?'android':'desktop';
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $$('.os .step').forEach(x=>x.classList.toggle('mine',x.dataset.os===os));
+  $('#instState').textContent=standalone?'You are using the installed app. Nothing more to do.':deferred?'Your browser can install Redress in one tap.':'Follow the steps for your device, highlighted below.';
+  $('#instRow').classList.toggle('hide',!deferred||standalone)}
+
 /* wiring */
-['#yName','#yRef','#yAcc','#cName','#cEmail','#cRef','#cDate','#cTitle'].forEach(s=>$(s).addEventListener('input',render));
+$('#former').addEventListener('change',e=>{const f=e.target.checked;$('#closedWrap').classList.toggle('hide',!f);if(f){S.asks.add('retain');S.asks.add('min');S.asks.delete('transfer');S.asks.delete('flag')}else{S.asks.delete('retain');S.asks.add('transfer');S.asks.add('flag')}drawAsks();render()});
+['#yClosed','#yName','#yRef','#yAcc','#cName','#cEmail','#cRef','#cDate','#cTitle'].forEach(s=>$(s).addEventListener('input',render));
 $('#sent').addEventListener('input',()=>{S.sent=$('#sent').value;render()});
 $('#remember').addEventListener('change',e=>{if(e.target.checked)render();else{delete store.me;save()}});
-if(store.me){$('#yName').value=store.me.n||'';$('#yRef').value=store.me.r||'';$('#yAcc').value=store.me.a||'';$('#remember').checked=true}
+if(store.me){$('#yName').value=store.me.n||'';$('#yRef').value=store.me.r||'';$('#yAcc').value=store.me.a||'';$('#former').checked=!!store.me.f;$('#yClosed').value=store.me.c||'';$('#closedWrap').classList.toggle('hide',!store.me.f);$('#remember').checked=true}
 if(store.sw){$('#sName').value=store.sw.n||'';$('#sAddr').value=store.sw.a||'';$('#sPrev').value=store.sw.p||'';$('#sEmail').value=store.sw.e||'';$('#sRemember').checked=true}
 $('#sent').value=S.sent;$('#lgDate').value=iso(today());
-function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
+function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile','privacy','install'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
 addEventListener('hashchange',route);
 drawAsks();setOrg(S.org);route();
-fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});drawOrgs();route()}).catch(()=>{});
+fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});LIB.sort((x,y)=>(y.date||'').localeCompare(x.date||''));drawOrgs();route()}).catch(()=>{});
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
