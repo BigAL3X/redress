@@ -525,16 +525,53 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 </div>
 
 <style>
-.foot{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-.foot .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+.foot{border-top:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:14px;padding:clamp(28px,4vw,44px) max(5vw,16px) 28px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+.foot h3{font:600 13px Inter,sans-serif;color:var(--ink);margin:0 0 10px;letter-spacing:0}
+.foot p{margin:0 0 8px;max-width:42ch}
+.foot details summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:40px;display:flex;align-items:center}
+.foot details p{margin-top:4px}
+.sup{display:grid;gap:8px}
+.sup a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:500}
+.sup a span{color:var(--mute);font-weight:400;font-size:13px}
+.fbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+.flinks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.flinks a,.flinks button{color:var(--ink);text-decoration:none;font:500 14px Inter,sans-serif;background:none;border:0;padding:0;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;line-height:1}
+.kmark{display:flex;align-items:center;gap:9px;color:var(--mute);text-decoration:none}
+.kmark b{color:var(--ink);font:700 15px "Inter Tight",sans-serif;letter-spacing:-.02em}
+@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer class="foot">
   <div class="wrap">
-    <div style="display:grid;gap:8px;max-width:640px"><span>Redress keeps no server, no account and no analytics. It is a toolkit, not legal advice.</span><span>Redress is part of <a href="https://kiln-portfolio.netlify.app" target="_blank" rel="noopener">kiln</a>, a small workshop of free, private tools.</span>
-<span>Support Redress: <a href="https://tipbits.xyz/u/redress" target="_blank" rel="noopener">tip in sats via TipBits</a> (Lightning, no account needed) or <a href="https://buymeacoffee.com/dwbb1984" target="_blank" rel="noopener">buy me a coffee</a> (card).</span>
-<span>Open source: <a href="https://github.com/BigAL3X/redress" target="_blank" rel="noopener">read every line on GitHub</a>. Prevent section adapted from the <a href="https://x.com/bitcoinpolicyuk" target="_blank" rel="noopener">Bitcoin Policy UK</a> Privacy Toolkit.</span>
-<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc)">Don't trust, verify</summary>The site's security rules block it from connecting to anything but itself, so it cannot send what you type anywhere. To see for yourself on a computer: open your browser's developer tools, choose the Network tab, then use Redress. Apart from loading the page and its fonts, you will see no requests at all.</details></div>
-    <div class="row" style="margin:0"><a class="btn" href="#privacy">Privacy</a><a class="btn" href="#install">Install app</a><button class="btn" type="button" id="share">Copy link to this breach kit</button></div>
+    <div class="fgrid">
+      <section>
+        <h3>About Redress</h3>
+        <p>No server, no account and no analytics. Everything you type stays on your device.</p>
+        <p>Redress is a toolkit, not legal advice.</p>
+        <details><summary>Don't trust, verify</summary><p>The site's security rules block it from connecting to anything but itself, so it cannot send what you type anywhere. Load it, switch on airplane mode and it still works. On a computer, watch your browser's Network tab: after the page loads, nothing goes out.</p></details>
+      </section>
+      <section>
+        <h3>Open source</h3>
+        <p><a href="https://github.com/BigAL3X/redress" target="_blank" rel="noopener">Read every line on GitHub</a>, with every change on record.</p>
+        <p>The Prevent section is adapted from the <a href="https://x.com/bitcoinpolicyuk" target="_blank" rel="noopener">Bitcoin Policy UK</a> Privacy Toolkit, with thanks.</p>
+      </section>
+      <section>
+        <h3>Support Redress</h3>
+        <p>Free and always will be. If it helped:</p>
+        <div class="sup">
+          <a href="https://tipbits.xyz/u/redress" target="_blank" rel="noopener">Tip in sats <span>Lightning, no account</span></a>
+          <a href="https://buymeacoffee.com/dwbb1984" target="_blank" rel="noopener">Buy me a coffee <span>Card</span></a>
+        </div>
+      </section>
+    </div>
+    <div class="fbar">
+      <nav class="flinks" aria-label="Footer">
+        <a href="#privacy">Privacy</a>
+        <a href="#install">Install app</a>
+        <button type="button" id="share">Copy link to this breach kit</button>
+      </nav>
+      <a class="kmark" href="https://kiln-portfolio.netlify.app" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="124" fill="#111113"/><circle cx="256" cy="256" r="104" fill="#ec6636"/></svg><span>Part of <b>kiln</b>, free private tools</span></a>
+    </div>
   </div>
 </footer>
 
