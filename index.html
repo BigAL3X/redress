@@ -722,7 +722,7 @@ function render(){
   L=letter();$('#lTo').textContent=L.to||'add their privacy email in step 1';$('#lSub').textContent=L.sub;$('#lBody').textContent=L.body;
   {const fn=$('#formNote');if(o.form){fn.classList.remove('hide');fn.innerHTML='';fn.append(o.name+' also has an online data request form. The email keeps your own dated copy, so send that too. ');const a=document.createElement('a');a.href=o.form;a.target='_blank';a.rel='noopener';a.textContent='Open their form';fn.append(a)}else fn.classList.add('hide');const rl=$('#regLink');if(rl){rl.href=o.regUrl;rl.textContent='Complain to the '+o.reg}}
   $('#sendTo').textContent=L.to?'To: '+L.to:'Add the company\'s privacy email in step 1';$('#mail').href=mailto(L.to,L.sub,L.body);
-  deadline();todo();persistCase();
+  deadline();todo();persistCase();if(!store.cur)drawCases();
   if($('#remember').checked){store.me={n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value};save()}}
 
 function deadline(){
@@ -955,7 +955,7 @@ const ST=[['draft','Not sent yet'],['sent','Sent, waiting'],['replied','Reply re
 let loading=false,rmArmed=null;
 function curCase(){return store.cases.find(c=>c.id===store.cur)||null}
 function caseName(c){if(c.org==='other')return(c.custom&&c.custom.n||'').trim()||(c.moved?'Your earlier case':'Another company');const o=LIB.find(x=>x.id===c.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):c.org}
-function curLabel(){const o=LIB.find(x=>x.id===S.org);return o?orgLabel(o):($('#cName').value.trim()||'this company')}
+function curLabel(){const o=LIB.find(x=>x.id===S.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):($('#cName').value.trim()||'this company')}
 const defAsks=()=>ASKS.filter(a=>a[3]).map(a=>a[0]);
 function persistCase(){if(loading)return;const c=curCase();if(!c)return;
   Object.assign(c,{org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],kind:S.kind,n:$('#yName').value,ref:$('#yRef').value,acc:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value,reply:$('#reply').value,dec:S.dec});
