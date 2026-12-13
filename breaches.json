@@ -1,4 +1,33 @@
 [
+ {
+  "id": "eve-online",
+  "name": "EVE Online (Fenris Creations hf.)",
+  "short": "EVE Online",
+  "match": "eve ?online|eve vanguard|fenris|\\bccp\\b",
+  "email": "request@privacy.fenris.com",
+  "form": "",
+  "phone": "",
+  "ref": "EVE account username",
+  "acc": "e.g. EVE Online and EVE Vanguard accounts",
+  "date": "2026-12-11",
+  "title": "Security incident affecting your EVE Online account",
+  "notice": "Your email \"Security incident affecting your EVE Online account\" and your public update of 11 December 2026 confirmed that on 5 December 2026 a third party used an internal credential for your login service to collect account information at scale, including email addresses, account usernames, character names and, for some accounts, full names and dates of birth. I am writing to find out exactly what of mine was taken.",
+  "channel": "the email address linked to my EVE account",
+  "law": "GDPR",
+  "reg": "Persónuvernd (Icelandic Data Protection Authority)",
+  "regUrl": "https://island.is/en/complaint-to-the-data-protection-authority",
+  "leaked": [
+   "name",
+   "dob",
+   "contact",
+   "handle"
+  ],
+  "never": "Fenris says it will never ask for your password, authenticator codes or payment details, and its emails about this contain no login links.",
+  "extra": {
+   "t": "Assume your characters are now linked to you",
+   "d": "The leak ties your characters to each other, to your account and email, and for many older accounts to your real name and date of birth. If you kept alts or an identity separate, treat that separation as gone. Expect phishing that quotes your character names, never click login links, and turn on two-factor in Account Management. If other sites use your date of birth as a security answer, change it. Report harassment or threats to expose you to EVE Customer Support. In the UK? You can also complain to the ICO, because UK data law covers companies that serve UK players."
+  }
+ },
   {"id": "gumtree", "name": "Gumtree.com Limited", "short": "Gumtree", "match": "gumtree", "email": "dpo@gumtree.com", "form": "https://help.gumtree.com/s/contact-us#GDPR", "phone": "", "ref": "Gumtree account email", "acc": "e.g. Gumtree account and adverts", "date": "2026-12-11", "title": "", "notice": "You emailed users in December 2026 to say that during temporary unauthorised access to part of your systems, some basic user account and contact details were copied, and recommended that users change their Gumtree password. I am writing to find out whether my data was included.", "channel": "the email address linked to my Gumtree account", "law": "UK GDPR", "reg": "Information Commissioner's Office", "regUrl": "https://ico.org.uk/make-a-complaint/", "leaked": ["name", "contact"], "extra": {"t": "Not used Gumtree in years? Ask why they still have you", "d": "Change your Gumtree password and anywhere you reused it. If you have not used Gumtree for a long time, tick former customer in step 3 so your letter asks why they still hold your data and to delete it."}},
   {"id": "tesco-whoosh", "name": "Tesco Stores Limited (Whoosh)", "short": "Tesco", "match": "tesco|whoosh|tesco\\.com", "email": "subjectaccess.request@tesco.com", "phone": "0800 50 5555", "ref": "Clubcard number or Whoosh order number", "acc": "e.g. Tesco.com account, Whoosh rapid delivery orders", "date": "2026-12-10", "title": "", "notice": "You emailed Whoosh customers on 10 December 2026 to say that a cyber attack on one of your delivery providers may have given access to some customers' names, addresses, telephone numbers and dates of birth. I am writing to find out whether my data was included.", "channel": "my Tesco.com online account", "law": "UK GDPR", "reg": "Information Commissioner's Office", "regUrl": "https://ico.org.uk/make-a-complaint/", "leaked": ["name", "dob", "contact", "address"], "extra": {"t": "Be wary of calls about Whoosh orders", "d": "Scammers may use your real name, address and date of birth to sound like Tesco or a courier. Hang up, call Tesco on the number on its website, and never give card details or one-time codes to someone who called you."}},
   {"id": "ag-insurance", "name": "AG Insurance SA/NV", "short": "AG", "match": "ag insurance|aginsurance|\\bag\\.be\\b", "email": "AG_DPO@aginsurance.be", "phone": "", "ref": "policy number", "acc": "e.g. car, home or life insurance policies", "date": "2026-12-08", "title": "", "notice": "On 8 December 2026 you announced a cyber security incident affecting cloud-hosted support systems, and said copies of customer data, mainly names, postal and email addresses and for a limited number of customers bank account or national register numbers, may have been taken. I am writing to find out whether my data was included.", "channel": "my broker or the secure customer area of my AG account", "law": "GDPR", "reg": "Data Protection Authority (Belgium)", "regUrl": "https://www.dataprotectionauthority.be/citizen/actions/lodge-a-complaint", "leaked": ["name", "contact", "address", "bank", "natid"], "extra": {"t": "Watch for fake AG refund emails", "d": "Fake emails in AG's name promising refunds have circulated before, so do not click links in unexpected messages. If your bank account number may be included, ask your bank to watch for direct debits you did not set up."}},

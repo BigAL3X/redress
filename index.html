@@ -109,8 +109,28 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 .check{display:flex;gap:10px;align-items:center;margin-top:12px;font-size:14px;min-height:44px}
 .check input{width:20px;height:20px;accent-color:var(--acc)}
 @media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.cwrap{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 0}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:14px;padding:12px 16px}
+.cbar b{display:block;font-weight:600}
+.cbar span{color:var(--mute);font-size:14px}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chead h2{font-size:20px}
+.clist{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.card{display:grid;gap:4px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);cursor:pointer;min-height:44px}
+.card[aria-current=true]{border-color:var(--acc);background:var(--tint)}
+.card b{font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card small{color:var(--mute);font-size:13px}
+.card.new{border-style:dashed;cursor:default}
+.st{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.st.sent,.st.chased{background:var(--tint);color:var(--acc)}
+.st.replied,.st.closed{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.st.late,.st.complained{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.cctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cctl select,.f select{font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:44px}
+.newnote{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--tint);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 </style>
 <div id="v-respond">
+<div class="cwrap" id="cases" aria-live="polite"></div>
 <main class="app">
 <div class="steps">
   <section class="step">
@@ -233,7 +253,8 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
       <label class="f">I sent my request on<input type="date" id="sent"></label>
       <p class="note">Data protection law gives them one calendar month. Complicated requests can be extended by up to two more months, but they must tell you within the first month.</p>
       <div class="row">
-        <button class="btn pri" type="button" id="ics">Add reminders to my calendar</button>
+        <button class="btn pri" type="button" id="markSent">I've sent it</button>
+        <button class="btn" type="button" id="ics">Add reminders to my calendar</button>
         <a class="btn" id="gcal" target="_blank" rel="noopener" href="#">Google Calendar</a>
       </div>
       <p class="note msg" aria-live="polite">The Google link carries only the date and a generic title. Still nothing a week after your chaser? <a id="regLink" href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">Complain to the regulator</a>.</p>
@@ -292,6 +313,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
   <section class="step">
     <h2><span class="n">1</span>Paste their reply</h2>
     <p class="hint">Redress checks it against every question in your request and spots extensions, refusals and ID demands. It's a keyword check, so read their reply yourself too.</p>
+    <label class="f hide" id="decCaseWrap">Which case<select id="decCase"></select></label>
     <label class="f">Their response<textarea id="reply" style="min-height:220px" placeholder="Paste the company's reply here"></textarea></label>
     <div class="row"><button class="btn pri" id="decode" type="button">Check their answer</button></div>
     <div id="decOut" class="hide">
@@ -411,18 +433,20 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     <p class="hint">Every call, fee and hour spent. Under Article 82 you may be able to claim for loss and distress, and a dated log is your evidence.</p>
     <form class="logf" id="logForm">
       <label class="f wide">What happened<input id="lgWhat" placeholder="e.g. 40 min on hold to HL"></label>
+      <label class="f wide hide" id="lgCaseWrap">Company<select id="lgCase"></select></label>
       <label class="f">Date<input id="lgDate" type="date"></label>
       <label class="f">Minutes<input id="lgMin" type="number" min="0" inputmode="numeric"></label>
       <label class="f">Cost £<input id="lgCost" type="number" min="0" step="0.01" inputmode="decimal"></label>
       <button class="btn pri" type="submit">Add</button>
     </form>
+    <div class="chips hide" id="logFilter" style="margin-top:14px"></div>
     <div class="tot"><div><b id="tMin">0h</b><span>time spent</span></div><div><b id="tCost">£0.00</b><span>out of pocket</span></div><div><b id="tN">0</b><span>entries</span></div></div>
-    <div style="overflow-x:auto"><table class="log"><thead><tr><th>Date</th><th>What</th><th class="num">Time</th><th class="num">Cost</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
+    <div style="overflow-x:auto"><table class="log"><thead id="logHead"><tr><th>Date</th><th>What</th><th class="num">Time</th><th class="num">Cost</th><th></th></tr></thead><tbody id="logBody"></tbody></table></div>
   </section>
   <aside class="side">
     <section class="step">
       <h2>Encrypted case file</h2>
-      <p class="hint">Bundle everything into one file: your request, dates, checklist, decoder results, broker sweep and log. It's locked with your passphrase using AES-256 before it leaves this page. Keep it in Sealwright, a USB stick or your cloud. Without the passphrase it's noise.</p>
+      <p class="hint">Bundle everything into one file: every case with its letter details, dates, status and their reply, plus your checklist, decoder results, broker sweep and log. It's locked with your passphrase using AES-256 before it leaves this page. Keep it in Sealwright, a USB stick or your cloud. Without the passphrase it's noise.</p>
       <label class="f">Passphrase<input id="pass" type="password" autocomplete="new-password" placeholder="At least 12 characters"></label>
       <div class="row">
         <button class="btn pri" type="button" id="export">Save encrypted file</button>
@@ -432,7 +456,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     </section>
     <section class="step">
       <h2>Open a case file</h2>
-      <p class="hint">Restore on a new phone or laptop. Choose the file or paste its text, then enter the passphrase.</p>
+      <p class="hint">Restore on a new phone or laptop. Choose the file or paste its text, then enter the passphrase. Cases in the file are added to My cases, and nothing already on this device is removed. Older case files open too.</p>
       <label class="f">Case file<input id="impFile" type="file" accept=".redress,.json,.txt"></label>
       <label class="f">Or paste it<textarea id="impText" style="min-height:80px"></textarea></label>
       <label class="f">Passphrase<input id="impPass" type="password" autocomplete="current-password"></label>
@@ -462,11 +486,11 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 </style>
 <div id="v-privacy" class="hide">
 <div class="view doc">
-  <p class="note">Last updated 11 December 2026</p>
+  <p class="note">Last updated 13 December 2026</p>
   <div class="promise">
     <div><span class="dot" style="margin-top:7px"></span><span><b>Redress never sees what you type</b>There is no server behind it, no account and no database. Your letters are built on your screen, by your browser.</span></div>
     <div><span class="dot" style="margin-top:7px"></span><span><b>No cookies, analytics, trackers or ads</b>No third-party scripts and no third-party fonts. The page is locked so it cannot send data to any other server.</span></div>
-    <div><span class="dot" style="margin-top:7px"></span><span><b>What you save stays on this device</b>Ticks, your cost log and anything you ask it to remember live in your browser. You can delete all of it at the bottom of this page.</span></div>
+    <div><span class="dot" style="margin-top:7px"></span><span><b>What you save stays on this device</b>Your cases, ticks, cost log and anything you ask it to remember live in your browser. You can delete all of it at the bottom of this page.</span></div>
   </div>
   <h2>Who runs Redress</h2>
   <p>Redress is an independent, open-source project by <a href="https://x.com/DWBB1984" target="_blank" rel="noopener">@DWBB1984</a>, built after the Hargreaves Lansdown breach. It is not a company, a law firm, or connected to any organisation it names. Questions or problems: <a href="https://github.com/BigAL3X/redress/issues" target="_blank" rel="noopener">open an issue on GitHub</a> or message on X.</p>
@@ -475,8 +499,9 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
   <h2>What is stored on your device</h2>
   <ul>
     <li><b>Always:</b> checklist ticks, Prevent ticks and level, broker sweep dates, and your time and cost log.</li>
-    <li><b>Only if you tick "Remember":</b> your name, reference number and accounts, and the name and address used for the broker sweep.</li>
-    <li><b>Never stored:</b> pasted emails and replies, and the letters themselves. These disappear when you close the page, unless you save an encrypted case file.</li>
+    <li><b>Only once you add a case to My cases:</b> for that case, the company, what leaked, your questions, the date you sent it, its status, your name, reference number and accounts, and any reply you paste into the decoder. Remove a case and it is gone.</li>
+    <li><b>Only if you tick "Remember":</b> your name, reference number and accounts for new letters, and the name and address used for the broker sweep.</li>
+    <li><b>Never stored:</b> pasted breach emails and the letters themselves. Letters are rebuilt on screen from your case each time.</li>
   </ul>
   <p>This lives in your browser's local storage. It is not sent anywhere, but anyone using your unlocked device could see it, so keep your phone locked.</p>
   <h2>What leaves your device, and only when you tap</h2>
@@ -493,7 +518,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
   <h2>Your rights</h2>
   <p>Because Redress holds no data about you, there is nothing for us to access, correct or delete. Your data is on your device and under your control.</p>
   <h2>Delete everything on this device</h2>
-  <p>This wipes everything Redress has stored in this browser: remembered details, ticks, sweep dates, your cost log and the offline copy. It cannot be undone, so save an encrypted case file first if you want to keep anything.</p>
+  <p>This wipes everything Redress has stored in this browser: your cases, remembered details, ticks, sweep dates, your cost log and the offline copy. It cannot be undone, so save an encrypted case file first if you want to keep anything.</p>
   <div class="row"><button class="btn danger" type="button" id="wipe">Delete everything on this device</button></div>
   <p class="note msg" aria-live="polite"></p>
   <h2>Changes</h2>
@@ -588,10 +613,8 @@ const BROKERS=[
  {id:'caci',name:'CACI (Ocean database)',kind:'Marketing broker',email:'compliance@caci.co.uk'},
  {id:'acxiom',name:'Acxiom UK',kind:'Marketing broker',email:'dataprotection@acxiom.com'},
  {id:'192',name:'192.com',kind:'People search site',email:'feedback@192.com',form:'https://www.192.com/c01/new-request/'}];
-const DATA=[['name','Name','name',/\bname\b/i],['dob','Date of birth','date of birth',/date of birth|\bdob\b/i],['ni','National Insurance number','National Insurance number',/national insurance|\bni number\b/i],['contact','Email and phone','contact details',/contact (information|details)|email address|phone number|telephone/i],['address','Home address','home address',/(home|postal|residential) address|^\s*address\s*$/im],['nat','Nationality','nationality',/nationall?ity/i],['booking','Booking reference','booking reference numbers',/booking ref/i],['health','Health information','health or medical information, including consultations and prescriptions',/health (information|data|record)|medical|prescription|consultation/i],['natid','National ID number','national identity numbers',/personal (identity|id) number|national register|personnummer|national id(entity)? (number|card)/i],['balances','Balances and holdings','account balances and holdings',/balance|holding/i],['bank','Bank details','bank account details',/bank (account|details)|sort code/i],['id','ID documents','copies of identity documents',/passport|driving licen|identity document/i],['pw','Passwords','passwords or security details',/password|security question/i]];
+const DATA=[['name','Name','name',/\bname\b/i],['dob','Date of birth','date of birth',/date of birth|\bdob\b/i],['ni','National Insurance number','National Insurance number',/national insurance|\bni number\b/i],['contact','Email and phone','contact details',/contact (information|details)|email address|phone number|telephone/i],['address','Home address','home address',/(home|postal|residential) address|^\s*address\s*$/im],['nat','Nationality','nationality',/nationall?ity/i],['booking','Booking reference','booking reference numbers',/booking ref/i],['health','Health information','health or medical information, including consultations and prescriptions',/health (information|data|record)|medical|prescription|consultation/i],['natid','National ID number','national identity numbers',/personal (identity|id) number|national register|personnummer|national id(entity)? (number|card)/i],['balances','Balances and holdings','account balances and holdings',/balance|holding/i],['bank','Bank details','bank account details',/bank (account|details)|sort code/i],['id','ID documents','copies of identity documents',/passport|driving licen|identity document/i],['pw','Passwords','passwords or security details',/password|security question/i],['handle','Usernames and aliases','account usernames and character or alias names',/user ?names?|gamer ?tags?|character names?|screen names?|display names?|in-game names?|online (handle|alias)/i]];
 const ASKS=[['taken','Exactly what was taken','The data, field by field',1,/date of birth|national insurance|field|categor|the (personal )?data (that was |which was )?(accessed|taken|obtained|affected)|included your/i],['acc','Which accounts, and when','Accounts affected and data date',1,/\baccounts?\b|\bisa\b|\bsipp\b|as at|valuation/i],['time','The timeline','Began, discovered, contained',1,/discover|identified|contain|began|started|first became aware|on \d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i],['how','How it happened','Supplier or AI involved, data for sale',1,/supplier|third[- ]party|vendor|phishing|credential|dark web|for sale|published|caused by|root cause|chatbot|artificial intelligence|\bAI\b|automated/i],['full','Everything they hold on you','Your full Article 15 rights',1,/attached|enclosed|retention|retain|purposes|shared with|recipients|copy of (your|the) (personal )?(data|information)/i],['flag','Flag my account for fraud','Extra checks against impersonation',1,/flag|marker|additional (security|checks|verification)|impersonat/i],['transfer','Lock transfers out','No transfer without a phone call',1,/transfer|phone (you|call)|call you|contact you by (phone|telephone)/i],['min','Delete what they don\'t need','Article 17 erasure',0,/eras|delet|no longer (need|requir)/i],['source','Where they got my data','Source and legal basis',0,/obtained|source|supplied|provided by|partner|competition|giveaway|signed up|purchased|legal basis|legitimate interest|consent/i],['retain','Why they still have my data','Legal basis and how long they keep it',0,/retain|retention|keep (your|the) (personal )?(data|information)|legal (obligation|basis)|regulatory requirement|years after/i],['comp','Reserve compensation','Article 82 claim kept open',0,/compensat|goodwill|payment|redress/i]];
-let store={};try{store=JSON.parse(localStorage.getItem('redress')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('redress',JSON.stringify(store))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -599,6 +622,25 @@ const nice=d=>d?d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'n
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const plusMonth=d=>{const last=new Date(d.getFullYear(),d.getMonth()+2,0).getDate();return new Date(d.getFullYear(),d.getMonth()+1,Math.min(d.getDate(),last))};
 const listJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+/* storage. v2 lives under its own key, so the original "redress" key is never rewritten from old data and an old tab left open can't overwrite cases. A v1-shaped copy is mirrored back so rolling back to v9 loses nothing. */
+const K1='redress',K2='redress2';
+const ITEMK=['scam','159','activity','report','nodl','bal','cifas','credit','extra','handle','2fa','pw','bank','sweep','prevent','family','log'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blankCustom=()=>({n:'',e:'',r:'',d:'',t:''});
+function migrate(v1){
+  const st={v:2,cases:[],cur:null,ck:{...(v1.ck||{})},log:(v1.log||[]).map(x=>({...x})),sweep:{...(v1.sweep||{})},pv:{...(v1.pv||{})}};
+  if(v1.lvl)st.lvl=v1.lvl;if(v1.me)st.me={...v1.me};if(v1.sw)st.sw={...v1.sw};
+  const ticks={};Object.keys(st.ck).forEach(k=>{if(!st.ck[k])return;const sfx=ITEMK.filter(i=>k.endsWith(i)&&k.length>i.length).sort((a,b)=>b.length-a.length)[0];if(sfx){const o=k.slice(0,-sfx.length);ticks[o]=(ticks[o]||0)+1}});
+  const orgs=Object.keys(ticks).sort((a,b)=>ticks[b]-ticks[a]),m=v1.me||{};
+  if(orgs.length||st.log.length||m.r||m.a){
+    const org=orgs[0]||'other';
+    const c={id:uid(),org,custom:blankCustom(),leaked:null,asks:null,kind:'first',sent:'',status:'draft',n:m.n||'',ref:m.r||'',acc:m.a||'',f:!!m.f,nv:!!m.nv,c:m.c||'',reply:'',dec:null,created:iso(today()),moved:1,unknown:org==='other'?1:0};
+    st.cases.push(c);st.cur=c.id;st.log.forEach(x=>x.cs=c.id);st.note=1}
+  return st}
+let store={v:2,cases:[]};
+try{const raw2=localStorage.getItem(K2);if(raw2)store=JSON.parse(raw2);else{const raw1=localStorage.getItem(K1);if(raw1){store=migrate(JSON.parse(raw1)||{});localStorage.setItem(K2,JSON.stringify(store))}}}catch(e){}
+if(!store||typeof store!=='object')store={v:2,cases:[]};store.v=2;store.cases=Array.isArray(store.cases)?store.cases:[];
+const save=()=>{try{localStorage.setItem(K2,JSON.stringify(store));const m={ck:store.ck||{},log:(store.log||[]).map(({cs,...x})=>x),sweep:store.sweep||{},pv:store.pv||{}};if(store.lvl)m.lvl=store.lvl;if(store.me)m.me=store.me;if(store.sw)m.sw=store.sw;localStorage.setItem(K1,JSON.stringify(m))}catch(e){}};
 const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
 const S={org:'hargreaves-lansdown',leaked:new Set(LIB[0].leaked),asks:new Set(ASKS.filter(a=>a[3]).map(a=>a[0])),kind:'first',sent:iso(today()),dec:null,view:'respond'};
 const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:'',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/'}};
@@ -624,9 +666,14 @@ function drawOrgs(){
   $('#orgList').innerHTML=`<p class="olbl">${head}</p>`+res.slice(0,8).map(x=>`<button type="button" class="opt" role="option" data-k="${esc(x.id)}" aria-selected="${x.id===S.org}"><span>${hl(orgLabel(x),q)}</span><small>${esc(orgSub(x))}</small></button>`).join('')+`<button type="button" class="opt other" role="option" data-k="other" aria-selected="${S.org==='other'}"><span>${q&&!res.length?'Use "'+esc($('#orgQ').value.trim())+'" as another company':'Not listed? Use another company'}</span><small>Any UK or EU firm</small></button>`}
 $('#orgList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,typed=$('#orgQ').value.trim();
   if(k==='other'&&typed&&!LIB.some(x=>hit(x,typed.toLowerCase()))&&!$('#cName').value)$('#cName').value=typed;
-  $('#orgQ').value='';setOrg(k);if(k==='other')$('#cName').focus()});
+  $('#orgQ').value='';pickOrg(k);if(k==='other')$('#cName').focus()});
 $('#orgQ').addEventListener('input',drawOrgs);
 $('#orgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=$('#orgList .opt');if(f)f.click()}});
+function pickOrg(k,keep){const c=curCase(),ex=k!=='other'&&store.cases.find(x=>x.org===k);
+  if(c&&c.org===k&&k!=='other'){setOrg(k,keep);return true}
+  if(ex){openCase(ex.id);return false}
+  if(c&&!c.unknown){newDraft(k);return true}
+  setOrg(k,keep);return true}
 function setOrg(k,keep){S.org=k;const o=LIB.find(x=>x.id===k);if(o&&!keep)S.leaked=new Set(o.leaked);$('#custom').classList.toggle('hide',k!=='other');drawOrgs();drawLeaks();render()}
 function drawLeaks(){chips($('#leaks'),DATA.map(d=>({k:d[0],l:d[1]})),k=>S.leaked.has(k),k=>{S.leaked.has(k)?S.leaked.delete(k):S.leaked.add(k);drawLeaks();render()})}
 function drawAsks(){chips($('#asks'),ASKS.map(a=>({k:a[0],l:a[1],s:a[2]})),k=>S.asks.has(k),k=>{S.asks.has(k)?S.asks.delete(k):S.asks.add(k);drawAsks();render()})}
@@ -675,7 +722,7 @@ function render(){
   L=letter();$('#lTo').textContent=L.to||'add their privacy email in step 1';$('#lSub').textContent=L.sub;$('#lBody').textContent=L.body;
   {const fn=$('#formNote');if(o.form){fn.classList.remove('hide');fn.innerHTML='';fn.append(o.name+' also has an online data request form. The email keeps your own dated copy, so send that too. ');const a=document.createElement('a');a.href=o.form;a.target='_blank';a.rel='noopener';a.textContent='Open their form';fn.append(a)}else fn.classList.add('hide');const rl=$('#regLink');if(rl){rl.href=o.regUrl;rl.textContent='Complain to the '+o.reg}}
   $('#sendTo').textContent=L.to?'To: '+L.to:'Add the company\'s privacy email in step 1';$('#mail').href=mailto(L.to,L.sub,L.body);
-  deadline();todo();
+  deadline();todo();persistCase();
   if($('#remember').checked){store.me={n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value};save()}}
 
 function deadline(){
@@ -706,6 +753,7 @@ function todo(){
   if(k.has('balances'))items.push(['bal','Expect them to know your balance','Someone quoting your holdings proves nothing. It is exactly what was stolen.']);
   if(k.has('ni')||k.has('dob')||k.has('id'))items.push(['cifas','Register with Cifas Protective Registration','Flags your identity so lenders double-check new applications. About £30 for two years at cifas.org.uk.']);
   items.push(['credit','Check your bank statements and credit reports','Look for payments, searches or accounts you do not recognise. Statutory credit reports from Experian, TransUnion and Equifax are free.']);
+  if(k.has('handle'))items.push(['handle','Assume your aliases are now linked to you','Anyone holding this data can connect your usernames and character or alias names to each other and to your email, and sometimes to your real name. Check what each one has said or done in public, retire any you need kept separate, and report harassment or threats to expose you to the platform.']);
   if(o.extra)items.push(['extra',o.extra.t,o.extra.d]);
   items.push(['2fa','Turn on two-factor authentication','On this account first, then your email and bank. Use a passkey where offered, and if you reused this account\'s password anywhere, change it there too.']);
   if(k.has('pw'))items.push(['pw','Change your password everywhere you reused it','Start with email and banking. A password manager makes this painless.']);
@@ -725,7 +773,7 @@ $('#detect').addEventListener('click',()=>{
   const sentences=t.split(/(?<=[.!?\n])\s+/).filter(s=>!negative.test(s)),hits=new Set();
   DATA.forEach(d=>{if(sentences.some(s=>d[3].test(s)))hits.add(d[0])});
   const o=LIB.find(x=>new RegExp(x.match,'i').test(t));
-  if(o)setOrg(o.id,true);else setOrg('other',true);
+  if(!pickOrg(o?o.id:'other',true)){drawLeaks();render();$('#found').textContent='You already have a case for '+o.name+', so it is open now.';return}
   if(hits.size)S.leaked=hits;
   const dt=t.match(/\b(\d{1,2})(?:st|nd|rd|th)? (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/i);
   if(dt&&S.org==='other'){const m=['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(dt[2].toLowerCase());$('#cDate').value=dt[3]+'-'+pad(m+1)+'-'+pad(+dt[1])}
@@ -733,7 +781,8 @@ $('#detect').addEventListener('click',()=>{
   drawLeaks();render();
   $('#found').textContent=(o?'Recognised '+o.name+'. ':'Company not in the library yet, so check step 1. ')+(hits.size?'Found '+hits.size+' kinds of data taken. Negative statements like "no evidence of" were ignored.':'No data types spotted, so tick them in step 2.')});
 
-$$('.tab').forEach(b=>b.addEventListener('click',()=>{S.kind=b.dataset.k;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));render()}));
+function setKind(k){S.kind=k;$$('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.k===k))}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{setKind(b.dataset.k);render()}));
 function copy(text,el,m){const done=()=>{if(el)el.textContent=m};const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();try{document.execCommand('copy');done()}catch(e){if(el)el.textContent='Copy blocked here. Press and hold the text to select it.'}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fb);else fb()}
 $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.copy;copy(k==='body'?L.body:k==='sub'?L.sub:(L.to||''),msgOf(b),k==='body'?'Letter copied. Paste it into a new email.':k==='sub'?'Subject copied.':'Address copied.')}));
 $('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+'#'+S.org,null,'');$('#share').textContent='Link copied'});
@@ -748,7 +797,7 @@ function decode(){
   if(/manifestly unfounded|excessive|unable to (provide|comply)|refus|exempt/i.test(t))S.dec.flags.push('They seem to refuse or rely on an exemption. They must name it and tell you about your right to complain to the ICO. Ask which exemption, in writing.');
   if(/verify your identity|proof of (identity|address)|identification|passport|driving licen/i.test(t))S.dec.flags.push('They want ID. Only send it through their secure account messaging, never by plain email, and redact anything they do not need.');
   if(/fee|charge/i.test(t))S.dec.flags.push('They mention a fee. Subject access requests are free unless manifestly unfounded or excessive.');
-  drawDec()}
+  drawDec();const c=curCase();if(c&&(c.status==='draft'||c.status==='sent'))c.status='replied';persistCase();drawCases()}
 function drawDec(){
   if(!S.dec){$('#decOut').classList.add('hide');return}
   const asked=ASKS.filter(a=>a[0]in S.dec.res),yes=asked.filter(a=>S.dec.res[a[0]]==='yes').length;
@@ -756,7 +805,9 @@ function drawDec(){
   $('#decRes').innerHTML=asked.map(a=>`<button type="button" class="ans" data-k="${a[0]}" data-s="${S.dec.res[a[0]]}"><span class="st">${S.dec.res[a[0]]==='yes'?'Answered':'Missing'}</span><span><b>${esc(a[1])}</b><br><span class="note" style="margin:0">${esc(a[2])}</span></span></button>`).join('');
   $('#decFlags').innerHTML=S.dec.flags.map(f=>`<div class="flag">${esc(f)}</div>`).join('');follow()}
 $('#decode').addEventListener('click',decode);
-$('#decRes').addEventListener('click',e=>{const b=e.target.closest('.ans');if(!b)return;S.dec.res[b.dataset.k]=S.dec.res[b.dataset.k]==='yes'?'no':'yes';drawDec()});
+$('#decRes').addEventListener('click',e=>{const b=e.target.closest('.ans');if(!b)return;S.dec.res[b.dataset.k]=S.dec.res[b.dataset.k]==='yes'?'no':'yes';drawDec();persistCase()});
+$('#reply').addEventListener('input',persistCase);
+$('#decCase').addEventListener('change',e=>{const v=e.target.value;if(v)openCase(v);else newDraft()});
 let F=null;
 function follow(){
   const o=org(),y=me();$('#fTo').textContent=o.email||'their privacy email';
@@ -797,10 +848,10 @@ const PV=[
  ['casual','cash','Use cash for everyday purchases','Every card payment adds to a profile. Cash leaves nothing to leak.',[],[]],
  ['aware','pm','Use a password manager','Generates a unique password for every account and remembers them, so a leak stays contained.',[['Proton Pass','https://proton.me/pass']],['pw']],
  ['aware','mail','Move to private email','End-to-end encrypted email that is not scanned for advertising. The free plans are generous.',[['Proton Mail','https://proton.me/mail'],['Tuta','https://tuta.com']],['contact']],
- ['aware','alias','Give every service its own email alias','Your leaked email is now on scam lists. Aliases mean the next leak is traceable to exactly who lost it, and you can switch it off.',[['SimpleLogin','https://simplelogin.io'],['DuckDuckGo Email Protection','https://duckduckgo.com/email']],['contact']],
+ ['aware','alias','Give every service its own email alias','Your leaked email is now on scam lists. Aliases mean the next leak is traceable to exactly who lost it, and you can switch it off.',[['SimpleLogin','https://simplelogin.io'],['DuckDuckGo Email Protection','https://duckduckgo.com/email']],['contact','handle']],
  ['aware','signal','Move calls and messages to Signal','End-to-end encrypted by default, and it shows you who is really calling.',[['Signal','https://signal.org']],['contact']],
  ['aware','vpn','Use a VPN','Hides your browsing from your internet provider and public Wi-Fi. Mullvad needs no email to sign up.',[['Mullvad','https://mullvad.net'],['Proton VPN','https://protonvpn.com']],[]],
- ['aware','pseud','Real name for banks and government only','Use a pseudonym everywhere else, and a parcel locker instead of your home address for deliveries. Regulated accounts must stay accurate.',[],['name','address']],
+ ['aware','pseud','Real name for banks and government only','Use a pseudonym everywhere else, and a parcel locker instead of your home address for deliveries. Regulated accounts must stay accurate.',[],['name','address','handle']],
  ['serious','graphene','De-Google your phone','GrapheneOS on a Pixel, with a SIM not tied to your identity: cash pay-as-you-go, or an eSIM paid in bitcoin.',[['GrapheneOS','https://grapheneos.org'],['Silent Link','https://silent.link']],['contact']],
  ['serious','tor','Use Tor for sensitive browsing','Routes traffic through several relays so no single point sees who you are and what you visit.',[['Tor Browser','https://www.torproject.org']],[]],
  ['serious','door','Take your name off your doorbell','A small step that makes your address harder to match to the name in a leak.',[],['address','name']],
@@ -811,7 +862,7 @@ const PV=[
  ['committed','ai','Run AI locally','Ask questions without sending them to anyone.',[['Ollama','https://ollama.com']],[]],
  ['committed','mesh','Keep a way to talk without the internet','Bluetooth mesh messaging for when networks are down or watched.',[['Briar','https://briarproject.org'],['Bitchat','https://bitchat.free']],[]],
  ['committed','p2p','Buy bitcoin peer to peer','No exchange account, so no KYC data to leak.',[['Vexl','https://vexl.it'],['Bisq','https://bisq.network'],['Peach','https://peachbitcoin.com'],['HodlHodl','https://hodlhodl.com']],['id','bank']]];
-const LEAKNAME={contact:'contact details',pw:'passwords',address:'address',name:'name',bank:'bank details',id:'ID'};
+const LEAKNAME={contact:'contact details',pw:'passwords',address:'address',name:'name',bank:'bank details',id:'ID',handle:'usernames'};
 function drawPrevent(){
   const lv=store.lvl||'casual',idx=LV.findIndex(l=>l[0]===lv),pv=store.pv||{};
   $('#levels').innerHTML=LV.map(l=>`<button type="button" class="lvb" data-l="${l[0]}" aria-pressed="${l[0]===lv}"><b><span class="sw" style="background:${l[3]}"></span>${l[1]}</b><small>${l[2]}</small></button>`).join('');
@@ -822,24 +873,47 @@ $('#levels').addEventListener('click',e=>{const b=e.target.closest('.lvb');if(b)
 $('#pvList').addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;store.pv=store.pv||{};store.pv[k]=e.target.checked;save();drawPrevent()});
 
 /* log */
+let logF='all',lgSel=null;
 function drawLog(){
-  const lg=store.log||[];let m=0,c=0;lg.forEach(x=>{m+=+x.m||0;c+=+x.c||0});
-  $('#tMin').textContent=m>=60?(Math.floor(m/60)+'h '+(m%60)+'m'):m+'m';$('#tCost').textContent='£'+c.toFixed(2);$('#tN').textContent=lg.length;
-  $('#logBody').innerHTML=lg.length?lg.map((x,i)=>`<tr><td style="white-space:nowrap">${esc(nice(parse(x.d)))}</td><td>${esc(x.w)}</td><td class="num">${x.m?esc(x.m)+'m':''}</td><td class="num">${x.c?'£'+(+x.c).toFixed(2):''}</td><td><button type="button" data-del="${i}" aria-label="Delete entry">Remove</button></td></tr>`).join(''):'<tr><td colspan="5" class="note">No entries yet. Start with the time you have already spent on this.</td></tr>'}
-$('#logForm').addEventListener('submit',e=>{e.preventDefault();const w=$('#lgWhat').value.trim();if(!w)return;store.log=store.log||[];store.log.push({d:$('#lgDate').value||iso(today()),w,m:$('#lgMin').value,c:$('#lgCost').value});store.log.sort((a,b)=>a.d<b.d?-1:1);save();$('#lgWhat').value=$('#lgMin').value=$('#lgCost').value='';drawLog()});
+  const all=store.log||[],cs=store.cases,has=cs.length>0,nm=id=>{const c=cs.find(x=>x.id===id);return c?caseName(c):'Not linked'};
+  $('#lgCaseWrap').classList.toggle('hide',!has);
+  if(has){if(!cs.some(c=>c.id===lgSel)&&lgSel!=='')lgSel=store.cur&&cs.some(c=>c.id===store.cur)?store.cur:cs[0].id;$('#lgCase').innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(caseName(c))}</option>`).join('')+'<option value="">Not linked to a case</option>';$('#lgCase').value=lgSel}
+  const loose=all.some(x=>!cs.some(c=>c.id===x.cs)),opts=[['all','All cases'],...cs.filter(c=>all.some(x=>x.cs===c.id)).map(c=>[c.id,caseName(c)]),...(loose&&has?[['none','Not linked']]:[])];
+  if(!opts.some(o=>o[0]===logF))logF='all';
+  $('#logFilter').classList.toggle('hide',opts.length<3);
+  chips($('#logFilter'),opts.map(o=>({k:o[0],l:o[1]})),k=>k===logF,k=>{logF=k;drawLog()});
+  const rows=all.map((x,i)=>[x,i]).filter(([x])=>logF==='all'||(logF==='none'?!cs.some(c=>c.id===x.cs):x.cs===logF));
+  let m=0,c=0;rows.forEach(([x])=>{m+=+x.m||0;c+=+x.c||0});
+  $('#tMin').textContent=m>=60?(Math.floor(m/60)+'h '+(m%60)+'m'):m+'m';$('#tCost').textContent='£'+c.toFixed(2);$('#tN').textContent=rows.length;
+  $('#logHead').innerHTML=`<tr><th>Date</th><th>What</th><th class="num">Time</th><th class="num">Cost</th><th></th></tr>`;
+  $('#logBody').innerHTML=rows.length?rows.map(([x,i])=>`<tr><td style="white-space:nowrap">${esc(nice(parse(x.d)))}</td><td>${has?`<small class="note" style="display:block;margin:0">${esc(nm(x.cs))}</small>`:''}${esc(x.w)}</td><td class="num">${x.m?esc(x.m)+'m':''}</td><td class="num">${x.c?'£'+(+x.c).toFixed(2):''}</td><td><button type="button" data-del="${i}" aria-label="Delete entry">Remove</button></td></tr>`).join(''):`<tr><td colspan="5" class="note">No entries yet. Start with the time you have already spent on this.</td></tr>`}
+$('#lgCase').addEventListener('change',e=>{lgSel=e.target.value});
+$('#logForm').addEventListener('submit',e=>{e.preventDefault();const w=$('#lgWhat').value.trim();if(!w)return;store.log=store.log||[];const en={d:$('#lgDate').value||iso(today()),w,m:$('#lgMin').value,c:$('#lgCost').value};if(store.cases.length&&$('#lgCase').value)en.cs=$('#lgCase').value;store.log.push(en);store.log.sort((a,b)=>a.d<b.d?-1:1);save();$('#lgWhat').value=$('#lgMin').value=$('#lgCost').value='';drawLog()});
 $('#logBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){store.log.splice(+b.dataset.del,1);save();drawLog()}});
 
 /* encrypted case file */
 const b64=u=>{let s='';u.forEach(x=>s+=String.fromCharCode(x));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function deriveKey(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-function snapshot(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[],lvl:store.lvl||'casual',pv:store.pv||{}}}
+function snapshot(){persistCase();return{...snap1(),v:2,store:JSON.parse(JSON.stringify(store))}}
+function snap1(){return{app:'redress',v:1,saved:new Date().toISOString(),org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],sent:$('#sent').value,me:{n:$('#yName').value,r:$('#yRef').value,a:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value},reply:$('#reply').value,dec:S.dec,sw:{n:$('#sName').value,a:$('#sAddr').value,p:$('#sPrev').value,e:$('#sEmail').value},sweep:store.sweep||{},ck:store.ck||{},log:store.log||[],lvl:store.lvl||'casual',pv:store.pv||{}}}
 async function encrypt(pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await deriveKey(pass,salt);const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(snapshot()))));return JSON.stringify({redress:1,kdf:'PBKDF2-SHA256-600000',cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),ct:b64(ct)})}
 async function decrypt(txt,pass){const j=JSON.parse(txt),k=await deriveKey(pass,unb64(j.salt));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(j.iv)},k,unb64(j.ct))))}
-function restore(d){S.org=d.org||S.org;$('#cName').value=d.custom?.n||'';$('#cEmail').value=d.custom?.e||'';$('#cRef').value=d.custom?.r||'';$('#cDate').value=d.custom?.d||'';$('#cTitle').value=d.custom?.t||'';
-  $('#yName').value=d.me?.n||'';$('#former').checked=!!d.me?.f;$('#never').checked=!!d.me?.nv;$('#yClosed').value=d.me?.c||'';$('#closedWrap').classList.toggle('hide',!d.me?.f);$('#yRef').value=d.me?.r||'';$('#yAcc').value=d.me?.a||'';$('#sent').value=d.sent||iso(today());S.sent=$('#sent').value;$('#reply').value=d.reply||'';S.dec=d.dec||null;
-  $('#sName').value=d.sw?.n||'';$('#sAddr').value=d.sw?.a||'';$('#sPrev').value=d.sw?.p||'';$('#sEmail').value=d.sw?.e||'';
-  store.sweep=d.sweep||{};store.ck=d.ck||{};store.log=d.log||[];store.lvl=d.lvl||'casual';store.pv=d.pv||{};save();
-  setOrg(S.org,true);S.leaked=new Set(d.leaked||[]);S.asks=new Set(d.asks||[]);drawLeaks();drawAsks();drawDec();render();drawLog()}
+/* import merges: cases and log entries are added or updated, nothing on this device is removed. v1 files become one case. */
+function caseFromV1(d){const m=d.me||{},day=(d.saved||'').slice(0,10);return{id:uid(),org:d.org||'other',custom:{...blankCustom(),...(d.custom||{})},leaked:d.leaked||null,asks:d.asks||null,kind:'first',sent:d.sent||'',status:d.dec?'replied':(d.sent&&day&&d.sent<day?'sent':'draft'),n:m.n||'',ref:m.r||'',acc:m.a||'',f:!!m.f,nv:!!m.nv,c:m.c||'',reply:d.reply||'',dec:d.dec||null,created:iso(today())}}
+function mergeIn(inc){const map={},cn=c=>(c.custom&&c.custom.n||'').trim().toLowerCase();
+  persistCase();
+  (inc.cases||[]).forEach(ic=>{const ex=store.cases.find(c=>c.id===ic.id)||store.cases.find(c=>c.org===ic.org&&(c.org!=='other'||cn(c)===cn(ic)));
+    if(ex){Object.keys(ic).forEach(k=>{const v=ic[k];if(k==='id'||v===''||v==null||(Array.isArray(v)&&!v.length))return;ex[k]=v});if(ex.org!=='other'||cn(ex))ex.unknown=0;map[ic.id]=ex.id}else{store.cases.push({...ic});map[ic.id]=ic.id}});
+  store.log=store.log||[];const key=x=>[x.d,x.w,x.m,x.c].join('|'),seen=new Set(store.log.map(key));
+  (inc.log||[]).forEach(x=>{const y={...x};if(y.cs&&map[y.cs])y.cs=map[y.cs];const k=key(y);if(!seen.has(k)){seen.add(k);store.log.push(y)}});store.log.sort((a,b)=>a.d<b.d?-1:1);
+  store.ck={...(store.ck||{}),...(inc.ck||{})};store.sweep={...(store.sweep||{}),...(inc.sweep||{})};store.pv={...(store.pv||{}),...(inc.pv||{})};if(inc.lvl)store.lvl=inc.lvl;
+  if(inc.sw&&Object.values(inc.sw).some(Boolean))store.sw=inc.sw;if(inc.me&&!store.me)store.me=inc.me;
+  save();return map}
+function restore(d){let open;
+  if(d&&d.store&&d.v>=2){const map=mergeIn(d.store);open=map[d.store.cur]||Object.values(map)[0]}
+  else{const c=caseFromV1(d||{});const map=mergeIn({cases:[c],log:(d.log||[]).map(x=>({...x,cs:c.id})),ck:d.ck,sweep:d.sweep,pv:d.pv,lvl:d.lvl,sw:d.sw});open=map[c.id]}
+  const w=store.sw||{};$('#sName').value=w.n||'';$('#sAddr').value=w.a||'';$('#sPrev').value=w.p||'';$('#sEmail').value=w.e||'';
+  if(open)openCase(open);drawLog();drawCases()}
 const passOk=(p,m)=>{if(p.length<12){m.textContent='Use a passphrase of at least 12 characters. Four random words works well.';return false}return true};
 $('#export').addEventListener('click',async e=>{const m=msgOf(e.target),p=$('#pass').value;if(!passOk(p,m))return;m.textContent='Encrypting...';const data=await encrypt(p);if(await saveFile('redress-case-'+iso(today())+'.redress',data,'application/json',m))m.textContent='Encrypted case file saved. Lose the passphrase and it cannot be opened, by anyone.'});
 $('#exportCopy').addEventListener('click',async e=>{const m=msgOf(e.target),p=$('#pass').value;if(!passOk(p,m))return;m.textContent='Encrypting...';copy(await encrypt(p),m,'Encrypted text copied. Paste it anywhere you keep notes.')});
@@ -851,11 +925,11 @@ $('#import').addEventListener('click',async e=>{const m=msgOf(e.target);try{rest
 let wipeArmed=false;
 $('#wipe').addEventListener('click',async e=>{const m=msgOf(e.target);
   if(!wipeArmed){wipeArmed=true;e.target.textContent='Tap again to confirm';m.textContent='This cannot be undone.';setTimeout(()=>{wipeArmed=false;e.target.textContent='Delete everything on this device'},6000);return}
-  try{localStorage.removeItem('redress')}catch(err){}
+  try{localStorage.removeItem(K1);localStorage.removeItem(K2)}catch(err){}
   try{if(window.caches){for(const k of await caches.keys())if(k.startsWith('redress'))await caches.delete(k)}}catch(err){}
   try{if(navigator.serviceWorker){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(err){}
-  store={};$$('input:not([type=checkbox]):not([type=date]):not([type=file]),textarea').forEach(i=>i.value='');$$('#remember,#sRemember').forEach(c=>c.checked=false);
-  S.dec=null;e.target.textContent='Deleted';m.textContent='Everything Redress stored on this device has been deleted.';render();drawDec()});
+  store={v:2,cases:[]};$$('input:not([type=checkbox]):not([type=date]):not([type=file]),textarea').forEach(i=>i.value='');$$('#remember,#sRemember').forEach(c=>c.checked=false);
+  S.dec=null;e.target.textContent='Deleted';m.textContent='Everything Redress stored on this device has been deleted.';render();drawDec();drawCases()});
 /* install */
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(S.view==='install')drawInstall()});
@@ -871,15 +945,68 @@ function drawInstall(){
 $('#never').addEventListener('change',e=>{const nv=e.target.checked;if(nv){$('#former').checked=false;$('#closedWrap').classList.add('hide');S.asks.add('source');['transfer','flag','acc','retain','min'].forEach(k=>S.asks.delete(k))}else{S.asks.delete('source');['transfer','flag','acc'].forEach(k=>S.asks.add(k))}drawAsks();render()});
 $('#former').addEventListener('change',e=>{const f=e.target.checked;if(f&&$('#never').checked){$('#never').checked=false;S.asks.delete('source')}$('#closedWrap').classList.toggle('hide',!f);if(f){S.asks.add('retain');S.asks.add('min');S.asks.delete('transfer');S.asks.delete('flag')}else{S.asks.delete('retain');S.asks.add('transfer');S.asks.add('flag')}drawAsks();render()});
 ['#yClosed','#yName','#yRef','#yAcc','#cName','#cEmail','#cRef','#cDate','#cTitle'].forEach(s=>$(s).addEventListener('input',render));
-$('#sent').addEventListener('input',()=>{S.sent=$('#sent').value;render()});
+$('#sent').addEventListener('input',()=>{S.sent=$('#sent').value;const c=curCase();if(c){c.sent=S.sent;if(c.status==='draft'&&S.sent)c.status='sent'}render();drawCases()});
+$('#markSent').addEventListener('click',e=>{const m=msgOf(e.target);if(!S.sent){S.sent=iso(today());$('#sent').value=S.sent}
+  let c=curCase();if(!c)c=addCase();if(!c)return;c.sent=S.sent;if(c.status==='draft')c.status='sent';save();render();drawCases();
+  m.textContent=`Saved to My cases. ${c.org==='other'?'They':caseName(c)} must reply by ${nice(plusMonth(parse(c.sent)))}.`});
+
+/* my cases */
+const ST=[['draft','Not sent yet'],['sent','Sent, waiting'],['replied','Reply received'],['chased','Chased'],['complained','Complained to regulator'],['closed','Closed']];
+let loading=false,rmArmed=null;
+function curCase(){return store.cases.find(c=>c.id===store.cur)||null}
+function caseName(c){if(c.org==='other')return(c.custom&&c.custom.n||'').trim()||(c.moved?'Your earlier case':'Another company');const o=LIB.find(x=>x.id===c.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):c.org}
+function curLabel(){const o=LIB.find(x=>x.id===S.org);return o?orgLabel(o):($('#cName').value.trim()||'this company')}
+const defAsks=()=>ASKS.filter(a=>a[3]).map(a=>a[0]);
+function persistCase(){if(loading)return;const c=curCase();if(!c)return;
+  Object.assign(c,{org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],kind:S.kind,n:$('#yName').value,ref:$('#yRef').value,acc:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value,reply:$('#reply').value,dec:S.dec});
+  if(c.org!=='other'||c.custom.n.trim())c.unknown=0;save()}
+function openCase(id){const c=store.cases.find(x=>x.id===id);if(!c)return;loading=true;
+  const cu=c.custom||{};$('#cName').value=cu.n||'';$('#cEmail').value=cu.e||'';$('#cRef').value=cu.r||'';$('#cDate').value=cu.d||'';$('#cTitle').value=cu.t||'';
+  $('#yName').value=c.n||(store.me&&store.me.n)||'';$('#yRef').value=c.ref||'';$('#yAcc').value=c.acc||'';$('#former').checked=!!c.f;$('#never').checked=!!c.nv;$('#yClosed').value=c.c||'';$('#closedWrap').classList.toggle('hide',!c.f);
+  S.sent=c.sent||iso(today());$('#sent').value=S.sent;$('#reply').value=c.reply||'';S.dec=c.dec||null;setKind(c.kind||'first');$('#found').textContent='';
+  setOrg(c.org,true);const o=LIB.find(x=>x.id===c.org);S.leaked=new Set(c.leaked||(o?o.leaked:[]));S.asks=new Set(c.asks||defAsks());
+  store.cur=id;loading=false;drawLeaks();drawAsks();drawDec();render();drawCases()}
+function newDraft(k){loading=true;store.cur=null;save();
+  ['#cName','#cEmail','#cRef','#cDate','#cTitle','#yRef','#yAcc','#yClosed','#reply','#pasteText'].forEach(s=>$(s).value='');$('#found').textContent='';
+  $('#yName').value=store.me&&store.me.n||'';$('#former').checked=false;$('#never').checked=false;$('#closedWrap').classList.add('hide');
+  S.sent=iso(today());$('#sent').value=S.sent;S.dec=null;setKind('first');S.asks=new Set(defAsks());
+  if(!k){const f=LIB.find(x=>!store.cases.some(c=>c.org===x.id));k=f?f.id:'other'}
+  loading=false;setOrg(k);drawAsks();drawDec();drawCases()}
+function addCase(){const ex=S.org!=='other'&&store.cases.find(x=>x.org===S.org);if(ex){openCase(ex.id);return ex}
+  const first=!store.cases.length,c={id:uid(),org:S.org,custom:blankCustom(),leaked:null,asks:null,kind:'first',sent:'',status:'draft',created:iso(today())};
+  store.cases.push(c);store.cur=c.id;if(first)(store.log||[]).forEach(x=>{if(!x.cs)x.cs=c.id});persistCase();drawCases();return c}
+function due(c){if(!c.sent)return null;const d=plusMonth(parse(c.sent));return{d,left:Math.round((d-today())/864e5)}}
+function caseLine(c){if(c.unknown)return'Which company was this? Open it and pick in step 1.';
+  if(!c.sent)return c.moved?'Add the date you sent it to see your deadline.':'Not sent yet.';const u=due(c);
+  if(['replied','closed','complained'].includes(c.status))return'Sent '+nice(parse(c.sent))+'.';
+  return'Sent '+nice(parse(c.sent))+'. Reply due '+nice(u.d)+(u.left>0?`, ${u.left} day${u.left===1?'':'s'} left.`:u.left===0?', today.':`, overdue by ${-u.left} day${u.left===-1?'':'s'}.`)}
+function drawCases(){const el=$('#cases'),cs=store.cases,c=curCase();
+  const dc=$('#decCase');$('#decCaseWrap').classList.toggle('hide',!cs.length);if(cs.length){dc.innerHTML=cs.map(x=>`<option value="${esc(x.id)}">${esc(caseName(x))}</option>`).join('')+(c?'':'<option value="">Current letter, not saved</option>');dc.value=c?c.id:''}
+  if(!cs.length){el.innerHTML=`<div class="cbar"><div><b>My cases</b><span>In more than one breach? Save each company as a case and track every deadline in one place.</span></div><button class="btn" type="button" data-ca="add">Add ${esc(curLabel())} to My cases</button></div>`;return}
+  const note=store.note===1?`<div class="newnote"><span><b>New: My cases.</b> Your earlier case is saved here and nothing was lost. Add the date you sent it to get your deadline back.</span><button class="btn" type="button" data-ca="note">Got it</button></div>`:'';
+  const card=x=>{const u=due(x),late=u&&u.left<0&&['sent','chased'].includes(x.status),st=ST.find(s=>s[0]===x.status)||ST[0];return`<button type="button" class="card" data-open="${esc(x.id)}" aria-current="${x.id===store.cur}"><b><span>${esc(caseName(x))}</span><span class="st ${late?'late':esc(st[0])}">${late?'Overdue':esc(st[1])}</span></b><small>${esc(caseLine(x))}</small></button>`};
+  const draft=c?'':`<div class="card new" aria-current="true"><b><span>${esc(curLabel())}</span><span class="st">Not saved</span></b><small>This letter isn't in My cases yet.</small><div class="row" style="margin-top:4px"><button class="btn pri" type="button" data-ca="add">Add to My cases</button></div></div>`;
+  const ctl=c?`<div class="cctl"><label class="note" style="margin:0" for="cStatus">Status</label><select id="cStatus">${ST.map(s=>`<option value="${s[0]}"${s[0]===c.status?' selected':''}>${s[1]}</option>`).join('')}</select><button class="btn" type="button" data-ca="rm">${rmArmed===c.id?'Tap again to remove':'Remove case'}</button></div>`:'';
+  el.innerHTML=note+`<div class="chead"><h2>My cases <span class="tag">${cs.length}</span></h2><button class="btn" type="button" data-ca="new">+ New case</button></div><div class="clist">${draft}${cs.map(card).join('')}</div>`+ctl}
+$('#cases').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),a=e.target.closest('[data-ca]');
+  if(o){if(o.dataset.open!==store.cur)openCase(o.dataset.open);return}
+  if(!a)return;const k=a.dataset.ca;
+  if(k==='add')addCase();
+  else if(k==='new'){newDraft();$('#orgQ').focus()}
+  else if(k==='note'){store.note=2;save();drawCases()}
+  else if(k==='rm'){const c=curCase();if(!c)return;if(rmArmed!==c.id){rmArmed=c.id;drawCases();setTimeout(()=>{if(rmArmed===c.id){rmArmed=null;drawCases()}},6000);return}
+    rmArmed=null;store.cases=store.cases.filter(x=>x.id!==c.id);(store.log||[]).forEach(x=>{if(x.cs===c.id)delete x.cs});newDraft(c.org)}});
+$('#cases').addEventListener('change',e=>{if(e.target.id!=='cStatus')return;const c=curCase();if(c){c.status=e.target.value;save();drawCases()}});
 $('#remember').addEventListener('change',e=>{if(e.target.checked)render();else{delete store.me;save()}});
 if(store.me){$('#yName').value=store.me.n||'';$('#yRef').value=store.me.r||'';$('#yAcc').value=store.me.a||'';$('#former').checked=!!store.me.f;$('#never').checked=!!store.me.nv;$('#yClosed').value=store.me.c||'';$('#closedWrap').classList.toggle('hide',!store.me.f);$('#remember').checked=true}
 if(store.sw){$('#sName').value=store.sw.n||'';$('#sAddr').value=store.sw.a||'';$('#sPrev').value=store.sw.p||'';$('#sEmail').value=store.sw.e||'';$('#sRemember').checked=true}
 $('#sent').value=S.sent;$('#lgDate').value=iso(today());
-function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile','privacy','install'].includes(h))show(h);else if(h==='other'||LIB.some(o=>o.id===h)){setOrg(h);show('respond')}}
+function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile','privacy','install'].includes(h))show(h);
+  else if(h==='cases'){if(S.view!=='respond')show('respond');$('#cases').scrollIntoView()}
+  else if(h==='other'||LIB.some(o=>o.id===h)){const c=curCase();if(!(c?c.org===h:S.org===h))pickOrg(h);show('respond')}}
 addEventListener('hashchange',route);
-drawAsks();setOrg(S.org);route();
-fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});LIB.sort((x,y)=>(y.date||'').localeCompare(x.date||''));drawOrgs();route()}).catch(()=>{});
+loading=true;drawAsks();setOrg(S.org);loading=false;if(curCase())openCase(store.cur);else{store.cur=null;drawCases()}route();
+fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});LIB.sort((x,y)=>(y.date||'').localeCompare(x.date||''));const c=curCase();if(c){if(!c.leaked&&LIB.some(x=>x.id===c.org))openCase(c.id)}drawOrgs();render();drawCases();route()}).catch(()=>{});
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
