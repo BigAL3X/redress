@@ -3,12 +3,14 @@
 Private data breach response kit. Static site, no backend, no analytics.
 
 ## Deploy
-Drag this folder onto Netlify (Sites > Add new site > Deploy manually), or push it to a GitHub repo linked to Netlify. `netlify.toml` sets a strict Content Security Policy: the page can only talk to itself and Google Fonts.
+Drag this folder onto Netlify (Sites > Add new site > Deploy manually), or push it to a GitHub repo linked to Netlify. `netlify.toml` sets a strict Content Security Policy: the page can only talk to its own site. Fonts are self-hosted in `fonts/`, so nothing loads from anywhere else.
 
 ## Add a new breach
 Each Monday the "Redress breach watch" scheduled task sends ready-made entries. To add them, open `breaches.json`, put the cursor on a new line straight after the opening `[`, paste the block, then commit and push. The app sorts breaches by date itself. For an update, replace the existing object with the same `id`.
 
-Data type keys for `leaked`: name, dob, ni, nat, natid, health, contact, address, balances, booking, bank, id, pw.
+Data type keys for `leaked`: name, dob, ni, nat, natid, health, contact, address, balances, booking, bank, id, pw, handle.
+
+Optional `noAsk` switches questions off by default for new letters to that company, for example `"noAsk": ["transfer"]` for firms that hold no money. Saved cases are never changed.
 Get the privacy email from the company's privacy policy or ICO register entry: https://ico.org.uk/ESDWebPages/Search
 The `example-breach-template` entry at the end is hidden and shows every field.
 
@@ -16,7 +18,7 @@ The `example-breach-template` entry at the end is hidden and shows every field.
 Bump `VERSION` in `sw.js` on every deploy so installed copies refresh.
 
 ## Links
-Deep links open a preset view: `#hargreaves-lansdown`, `#other`, `#decoder`, `#sweep`, `#casefile`.
+Deep links open a preset view: `#hargreaves-lansdown`, `#other`, `#cases`, `#decoder`, `#sweep`, `#casefile`, `#privacy`, `#install`, or any library `id` such as `#eve-online`.
 
 ## Credits
 The Prevent section is adapted from the [Bitcoin Policy UK Privacy Toolkit](https://img1.wsimg.com/blobby/go/aea8e937-fd18-400f-afd9-c3513112c757/downloads/7eafdb1e-3f1d-4e1b-ad1e-3a2935667341/Bitcoin%20Policy%20UK%20Privacy%20Toolkit.pdf) (April 2026), with thanks to Freddie New and [@bitcoinpolicyuk](https://x.com/bitcoinpolicyuk). Used with permission. Redress earns nothing from any tool it lists.

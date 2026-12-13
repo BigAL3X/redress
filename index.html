@@ -50,6 +50,8 @@ a{color:var(--acc)}
 .trust span{display:flex;align-items:center;gap:7px;color:var(--ink)}
 .trust span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;flex:none}
 .trust a{font-weight:500}
+.covers{margin-top:12px;font-size:15px;color:var(--mute)}
+.covers a{font-weight:500}
 .nav{max-width:1240px;margin:22px auto 0;padding:0 max(5vw,16px);overflow-x:auto}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:14px;width:max-content}
 .seg button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:none;cursor:pointer;font-weight:500;color:var(--mute);white-space:nowrap}
@@ -62,6 +64,7 @@ a{color:var(--acc)}
 <section class="intro">
   <h1 id="h1">Your data was breached. Your reply is ready in three minutes.</h1>
   <p id="lede">Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.</p>
+  <p id="covers" class="covers"></p>
   <div class="trust"><span>No account</span><span>No cookies or tracking</span><span>Works in airplane mode</span><a href="#privacy">How Redress keeps you safe</a></div>
 </section>
 <nav class="nav" aria-label="Sections"><div class="seg" role="tablist" id="views">
@@ -102,6 +105,7 @@ label.f{display:grid;gap:6px;font-size:14px;font-weight:500;margin-top:12px}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;text-align:left}
 .opt[aria-selected=true]{border-color:var(--acc)}
 .opt small{color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:480px){.opt{flex-wrap:wrap;row-gap:2px}.opt small{margin-left:auto}}
 .opt mark{background:none;color:var(--acc);font-weight:600}
 .opt.other{background:var(--bg);border-style:dashed}
 details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height:44px;display:flex;align-items:center}
@@ -156,12 +160,12 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
       <p class="note">Find their privacy email in their privacy policy or on the <a href="https://ico.org.uk/ESDWebPages/Search" target="_blank" rel="noopener">ICO data protection register</a>.</p>
     </div>
   </section>
-  <section class="step">
+  <section class="step needorg">
     <h2><span class="n">2</span>What did they say was taken?</h2>
     <p class="hint">Tap everything their notice mentions. This shapes your letter and your safety checklist.</p>
     <div class="chips" id="leaks"></div>
   </section>
-  <section class="step">
+  <section class="step needorg">
     <h2><span class="n">3</span>Your details</h2>
     <div class="grid2">
       <label class="f">Full name<input id="yName" autocomplete="name"></label>
@@ -174,7 +178,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     <label class="f hide" id="closedWrap">Roughly when did you close it? (optional)<input id="yClosed" placeholder="e.g. 2019"></label>
     <label class="check"><input type="checkbox" id="remember">Remember my details on this device</label>
   </section>
-  <section class="step">
+  <section class="step needorg">
     <h2><span class="n">4</span>What do you want to know?</h2>
     <p class="hint">The essentials are on. Add the extras if you want to push harder.</p>
     <div class="chips" id="asks"></div>
@@ -194,8 +198,15 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 .send{border:1px solid var(--line);border-radius:16px;padding:18px}
 .send h3{font-size:17px}
 .addr{font:500 15px Inter,sans-serif;word-break:break-all}
+.side .empty{border:1px dashed var(--line);border-radius:16px;padding:28px 22px;display:grid;gap:6px;color:var(--mute);background:var(--panel)}
+.side .empty b{color:var(--ink);font-size:17px;font-weight:600}
+#v-respond:not(.blank) .side .empty{display:none}
+#v-respond.blank .side>:not(.empty),#v-respond.blank .needorg{display:none!important}
+.picked.none{border-style:dashed;border-color:var(--line);background:var(--panel)}
+.picked.none .sw{background:var(--line)}
 </style>
 <aside class="side">
+  <div class="empty"><b>Your letter appears here</b><span>Pick the company that leaked your data in step 1, or paste their breach email, and Redress writes your request.</span></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-k="first">First request</button>
     <button class="tab" role="tab" aria-selected="false" data-k="chase">Chaser</button>
@@ -242,7 +253,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 .prog{font-size:14px;color:var(--mute);margin-top:6px}
 @media(max-width:860px){.app,.dl{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 </style>
-<section class="band">
+<section class="band needorg">
   <div class="wrap dl">
     <div>
       <h2>They must reply by</h2>
@@ -261,7 +272,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
     </div>
   </div>
 </section>
-<section class="band">
+<section class="band needorg">
   <div class="wrap">
     <h2>Lock things down today</h2>
     <p class="prog" id="prog"></p>
@@ -605,7 +616,7 @@ details.paste summary{cursor:pointer;color:var(--acc);font-weight:500;min-height
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/',leaked:['name','dob','ni','nat','contact','address','balances'],never:'HL says it will never ask you to install software or share your screen, move money to another account, give your full login or secure number, or pay through a link.',extra:{t:'Claim your free credit monitoring by 20 March 2027',d:'HL is offering 12 months of TransUnion TrueIdentity free. Type the TransUnion address yourself rather than tapping an emailed link, as scammers will copy that email. Sign-ups have been slow, and your free statutory credit reports work meanwhile.'}},{id:'ryanair',name:'Ryanair',short:'Ryanair',match:'ryanair|apexx',email:'DPO@ryanair.com',form:'https://help.ryanair.com/hc/en-gb/sections/32058153074577-Data-Protection',phone:'',ref:'Booking reference',acc:'e.g. the booking affected',date:'2026-12-11',title:'',channel:'my myRyanair account or the email address linked to my bookings',notice:'Your public statement of 11 December 2026 confirmed that a data breach at your third-party payment provider, APEXX, affected the names, contact details and booking references of around 500,000 passengers. I am writing to find out whether my data was included.',law:'GDPR',reg:'Data Protection Commission (Ireland)',regUrl:'https://www.dataprotection.ie',leaked:['name','contact','booking'],extra:{t:'Expect fake refund and compensation messages',d:'Scammers now hold your name, contact details and booking reference, so messages quoting them will look real. Never pay or give card details from a message. Check bookings only by typing ryanair.com yourself.'}}];
+let LIB=[{id:'hargreaves-lansdown',name:'Hargreaves Lansdown',short:'HL',match:'hargreaves|\\bhl\\b|hl\\.co\\.uk',email:'privacy@hl.co.uk',phone:'0117 900 9000',ref:'HL client number',acc:'e.g. ISA, SIPP, Fund and Share Account',date:'2026-12-09',title:'Important information about your data',channel:'secure messages in my HL account',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/',leaked:['name','dob','ni','nat','contact','address','balances'],never:'HL says it will never ask you to install software or share your screen, move money to another account, give your full login or secure number, or pay through a link.',extra:{t:'Claim your free credit monitoring by 20 March 2027',d:'HL is offering 12 months of TransUnion TrueIdentity free. Type the TransUnion address yourself rather than tapping an emailed link, as scammers will copy that email. Sign-ups have been slow, and your free statutory credit reports work meanwhile.'}},{id:'ryanair',name:'Ryanair',short:'Ryanair',match:'ryanair|apexx',email:'DPO@ryanair.com',form:'https://help.ryanair.com/hc/en-gb/sections/32058153074577-Data-Protection',phone:'',ref:'Booking reference',acc:'e.g. the booking affected',date:'2026-12-11',title:'',channel:'my myRyanair account or the email address linked to my bookings',notice:'Your public statement of 11 December 2026 confirmed that a data breach at your third-party payment provider, APEXX, affected the names, contact details and booking references of around 500,000 passengers. I am writing to find out whether my data was included.',law:'GDPR',reg:'Data Protection Commission (Ireland)',regUrl:'https://www.dataprotection.ie',leaked:['name','contact','booking'],noAsk:['transfer'],extra:{t:'Expect fake refund and compensation messages',d:'Scammers now hold your name, contact details and booking reference, so messages quoting them will look real. Never pay or give card details from a message. Check bookings only by typing ryanair.com yourself.'}}];
 const BROKERS=[
  {id:'experian',name:'Experian',kind:'Credit agency and marketing',email:'uk.dpo@experian.com',form:'https://www.experian.co.uk/privacy/consumer-information-portal/opt-out-options/',cra:1},
  {id:'equifax',name:'Equifax',kind:'Credit agency and marketing',email:'UKDPO@equifax.com',cra:1},
@@ -642,13 +653,13 @@ try{const raw2=localStorage.getItem(K2);if(raw2)store=JSON.parse(raw2);else{cons
 if(!store||typeof store!=='object')store={v:2,cases:[]};store.v=2;store.cases=Array.isArray(store.cases)?store.cases:[];
 const save=()=>{try{localStorage.setItem(K2,JSON.stringify(store));const m={ck:store.ck||{},log:(store.log||[]).map(({cs,...x})=>x),sweep:store.sweep||{},pv:store.pv||{}};if(store.lvl)m.lvl=store.lvl;if(store.me)m.me=store.me;if(store.sw)m.sw=store.sw;localStorage.setItem(K1,JSON.stringify(m))}catch(e){}};
 const mailto=(to,sub,body)=>'mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n'));
-const S={org:'hargreaves-lansdown',leaked:new Set(LIB[0].leaked),asks:new Set(ASKS.filter(a=>a[3]).map(a=>a[0])),kind:'first',sent:iso(today()),dec:null,view:'respond'};
-const org=()=>{const o=LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:'',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/'}};
+const S={none:true,org:'hargreaves-lansdown',leaked:new Set(LIB[0].leaked),asks:new Set(ASKS.filter(a=>a[3]).map(a=>a[0])),kind:'first',sent:iso(today()),dec:null,view:'respond'};
+const org=()=>{const o=!S.none&&LIB.find(x=>x.id===S.org);if(o)return o;const n=$('#cName').value.trim();return{id:'other',name:n||'the company',short:n||'the company',email:$('#cEmail').value.trim(),ref:$('#cRef').value.trim()||'Customer number',acc:'',date:$('#cDate').value,title:$('#cTitle').value.trim(),channel:'the secure messaging in my online account',leaked:[],phone:'',law:'UK GDPR',reg:'Information Commissioner\'s Office',regUrl:'https://ico.org.uk/make-a-complaint/'}};
 const me=()=>{const f=$('#former').checked,nv=$('#never').checked,r=$('#yRef').value.trim();return{nv,n:$('#yName').value.trim()||'[Your full name]',r:r||(nv?'none, I have never had an account':f?'not known':'[number]'),a:$('#yAcc').value.trim(),f,c:$('#yClosed').value.trim()}};
 
 /* views */
 const LEDE={respond:['Your data was breached. Your reply is ready in three minutes.','Tap through four steps. Redress writes your legal request, tells you when they must answer, and shows you what to lock down. Nothing you type leaves this screen.'],decoder:['Did they actually answer you?','Companies often reply with reassurance instead of answers. Paste their response and Redress shows which of your questions they skipped, then writes the follow-up.'],sweep:['Get off the lists that sell you.','Leaked data is worth more when brokers can join it to your address. Send each of them a legal objection in a tap, and tick them off as you go.'],prevent:['Make the next breach hurt less.','Pick how far you want to go. Four levels, from ten minutes to a full rebuild, adapted from the Bitcoin Policy UK Privacy Toolkit and matched to what leaked.'],privacy:['Your data stays yours.','Redress has no server, no account and no tracking. Here is exactly what happens to what you type, in plain English.'],install:['Keep Redress on your home screen.','Install it like an app in a few taps. It opens instantly, works offline and keeps your progress on your device.'],casefile:['Your paper trail, under your own lock.','Log every hour and pound this costs you, then keep the whole case in one encrypted file only you can open.']};
-function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','prevent','casefile','privacy','install'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog();if(v==='prevent')drawPrevent();if(v==='install')drawInstall();scrollTo({top:0})}
+function show(v){S.view=v;$$('#views button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));['respond','decoder','sweep','prevent','casefile','privacy','install'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!==v));$('#h1').textContent=LEDE[v][0];$('#lede').textContent=LEDE[v][1];$('#covers').classList.toggle('hide',v!=='respond');if(v==='decoder')follow();if(v==='sweep')drawBrokers();if(v==='casefile')drawLog();if(v==='prevent')drawPrevent();if(v==='install')drawInstall();scrollTo({top:0})}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(err){}}});
 
 function chips(el,items,on,click){el.innerHTML=items.map(i=>`<button type="button" class="chip" data-k="${esc(i.k)}" aria-pressed="${on(i.k)}">${esc(i.l)}${i.s?`<small>${esc(i.s)}</small>`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)click(b.dataset.k)}}
@@ -658,23 +669,24 @@ function score(o,q){if(!q)return 0;const L=orgLabel(o).toLowerCase(),S2=(o.short
 function hit(o,q){return !q||score(o,q)>0}
 function hl(txt,q){const i=q?txt.toLowerCase().indexOf(q):-1;return i<0?esc(txt):esc(txt.slice(0,i))+'<mark>'+esc(txt.slice(i,i+q.length))+'</mark>'+esc(txt.slice(i+q.length))}
 function drawOrgs(){
-  const o=LIB.find(x=>x.id===S.org);
-  $('#picked').innerHTML=o?`<span class="sw"></span><span><b>${esc(orgLabel(o))}</b><small>${o.law==='UK GDPR'?'UK':'EU'} breach, announced ${esc(nice(parse(o.date)))}</small></span>`:`<span class="sw"></span><span><b>Another company</b><small>Fill in their details below</small></span>`;
+  const o=LIB.find(x=>x.id===S.org);$('#picked').classList.toggle('none',S.none);
+  $('#picked').innerHTML=S.none?`<span class="sw"></span><span><b>No company picked yet</b><small>Search below, or paste their breach email</small></span>`:o?`<span class="sw"></span><span><b>${esc(orgLabel(o))}</b><small>${o.law==='UK GDPR'?'UK':'EU'} breach, announced ${esc(nice(parse(o.date)))}</small></span>`:`<span class="sw"></span><span><b>Another company</b><small>Fill in their details below</small></span>`;
   $('#orgCount').textContent=`Search ${LIB.length} breaches in the library`;
   const q=$('#orgQ').value.trim().toLowerCase(),res=q?LIB.filter(x=>hit(x,q)).sort((a,b)=>score(a,q)-score(b,q)):LIB.slice(0,4);
   const head=q?(res.length?`${res.length} match${res.length===1?'':'es'}`:'No match in the library yet'):'Most recent breaches';
-  $('#orgList').innerHTML=`<p class="olbl">${head}</p>`+res.slice(0,8).map(x=>`<button type="button" class="opt" role="option" data-k="${esc(x.id)}" aria-selected="${x.id===S.org}"><span>${hl(orgLabel(x),q)}</span><small>${esc(orgSub(x))}</small></button>`).join('')+`<button type="button" class="opt other" role="option" data-k="other" aria-selected="${S.org==='other'}"><span>${q&&!res.length?'Use "'+esc($('#orgQ').value.trim())+'" as another company':'Not listed? Use another company'}</span><small>Any UK or EU firm</small></button>`}
+  $('#orgList').innerHTML=`<p class="olbl">${head}</p>`+res.slice(0,8).map(x=>`<button type="button" class="opt" role="option" data-k="${esc(x.id)}" aria-selected="${!S.none&&x.id===S.org}"><span>${hl(orgLabel(x),q)}</span><small>${esc(orgSub(x))}</small></button>`).join('')+`<button type="button" class="opt other" role="option" data-k="other" aria-selected="${!S.none&&S.org==='other'}"><span>${q&&!res.length?'Use "'+esc($('#orgQ').value.trim())+'" as another company':'Not listed? Use another company'}</span><small>Any UK or EU firm</small></button>`}
 $('#orgList').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k,typed=$('#orgQ').value.trim();
   if(k==='other'&&typed&&!LIB.some(x=>hit(x,typed.toLowerCase()))&&!$('#cName').value)$('#cName').value=typed;
   $('#orgQ').value='';pickOrg(k);if(k==='other')$('#cName').focus()});
 $('#orgQ').addEventListener('input',drawOrgs);
 $('#orgQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=$('#orgList .opt');if(f)f.click()}});
-function pickOrg(k,keep){const c=curCase(),ex=k!=='other'&&store.cases.find(x=>x.org===k);
+function pickOrg(k,keep){S.none=false;const c=curCase(),ex=k!=='other'&&store.cases.find(x=>x.org===k);
   if(c&&c.org===k&&k!=='other'){setOrg(k,keep);return true}
   if(ex){openCase(ex.id);return false}
   if(c&&!c.unknown){newDraft(k);return true}
   setOrg(k,keep);return true}
-function setOrg(k,keep){S.org=k;const o=LIB.find(x=>x.id===k);if(o&&!keep)S.leaked=new Set(o.leaked);$('#custom').classList.toggle('hide',k!=='other');drawOrgs();drawLeaks();render()}
+function drawBlank(){$('#v-respond').classList.toggle('blank',S.none)}
+function setOrg(k,keep){S.org=k;const o=LIB.find(x=>x.id===k);if(o&&!keep&&!S.none)S.leaked=new Set(o.leaked);if(S.none)S.leaked=new Set();drawBlank();if(!keep&&!loading&&!curCase()){S.asks=draftAsks();drawAsks()}$('#custom').classList.toggle('hide',k!=='other');drawOrgs();drawLeaks();render()}
 function drawLeaks(){chips($('#leaks'),DATA.map(d=>({k:d[0],l:d[1]})),k=>S.leaked.has(k),k=>{S.leaked.has(k)?S.leaked.delete(k):S.leaked.add(k);drawLeaks();render()})}
 function drawAsks(){chips($('#asks'),ASKS.map(a=>({k:a[0],l:a[1],s:a[2]})),k=>S.asks.has(k),k=>{S.asks.has(k)?S.asks.delete(k):S.asks.add(k);drawAsks();render()})}
 
@@ -774,7 +786,7 @@ $('#detect').addEventListener('click',()=>{
   DATA.forEach(d=>{if(sentences.some(s=>d[3].test(s)))hits.add(d[0])});
   const o=LIB.find(x=>new RegExp(x.match,'i').test(t));
   if(!pickOrg(o?o.id:'other',true)){drawLeaks();render();$('#found').textContent='You already have a case for '+o.name+', so it is open now.';return}
-  if(hits.size)S.leaked=hits;
+  if(hits.size)S.leaked=hits;else if(o&&!S.leaked.size)S.leaked=new Set(o.leaked);
   const dt=t.match(/\b(\d{1,2})(?:st|nd|rd|th)? (January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})\b/i);
   if(dt&&S.org==='other'){const m=['january','february','march','april','may','june','july','august','september','october','november','december'].indexOf(dt[2].toLowerCase());$('#cDate').value=dt[3]+'-'+pad(m+1)+'-'+pad(+dt[1])}
   const ti=t.match(/["“]([^"”]{8,80})["”]/);if(ti&&S.org==='other'&&!$('#cTitle').value)$('#cTitle').value=ti[1];
@@ -785,7 +797,7 @@ function setKind(k){S.kind=k;$$('.tab').forEach(x=>x.setAttribute('aria-selected
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{setKind(b.dataset.k);render()}));
 function copy(text,el,m){const done=()=>{if(el)el.textContent=m};const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();try{document.execCommand('copy');done()}catch(e){if(el)el.textContent='Copy blocked here. Press and hold the text to select it.'}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fb);else fb()}
 $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.copy;copy(k==='body'?L.body:k==='sub'?L.sub:(L.to||''),msgOf(b),k==='body'?'Letter copied. Paste it into a new email.':k==='sub'?'Subject copied.':'Address copied.')}));
-$('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+'#'+S.org,null,'');$('#share').textContent='Link copied'});
+$('#share').addEventListener('click',()=>{copy(location.href.split('#')[0]+(S.none?'':'#'+S.org),null,'');$('#share').textContent='Link copied'});
 
 
 /* decoder */
@@ -942,8 +954,8 @@ function drawInstall(){
   $('#instRow').classList.toggle('hide',!deferred||standalone)}
 
 /* wiring */
-$('#never').addEventListener('change',e=>{const nv=e.target.checked;if(nv){$('#former').checked=false;$('#closedWrap').classList.add('hide');S.asks.add('source');['transfer','flag','acc','retain','min'].forEach(k=>S.asks.delete(k))}else{S.asks.delete('source');['transfer','flag','acc'].forEach(k=>S.asks.add(k))}drawAsks();render()});
-$('#former').addEventListener('change',e=>{const f=e.target.checked;if(f&&$('#never').checked){$('#never').checked=false;S.asks.delete('source')}$('#closedWrap').classList.toggle('hide',!f);if(f){S.asks.add('retain');S.asks.add('min');S.asks.delete('transfer');S.asks.delete('flag')}else{S.asks.delete('retain');S.asks.add('transfer');S.asks.add('flag')}drawAsks();render()});
+$('#never').addEventListener('change',e=>{const nv=e.target.checked;if(nv){$('#former').checked=false;$('#closedWrap').classList.add('hide');S.asks.add('source');['transfer','flag','acc','retain','min'].forEach(k=>S.asks.delete(k))}else{S.asks.delete('source');['transfer','flag','acc'].forEach(k=>S.asks.add(k));offAsks().forEach(k=>S.asks.delete(k))}drawAsks();render()});
+$('#former').addEventListener('change',e=>{const f=e.target.checked;if(f&&$('#never').checked){$('#never').checked=false;S.asks.delete('source')}$('#closedWrap').classList.toggle('hide',!f);if(f){S.asks.add('retain');S.asks.add('min');S.asks.delete('transfer');S.asks.delete('flag')}else{S.asks.delete('retain');S.asks.add('transfer');S.asks.add('flag');offAsks().forEach(k=>S.asks.delete(k))}drawAsks();render()});
 ['#yClosed','#yName','#yRef','#yAcc','#cName','#cEmail','#cRef','#cDate','#cTitle'].forEach(s=>$(s).addEventListener('input',render));
 $('#sent').addEventListener('input',()=>{S.sent=$('#sent').value;const c=curCase();if(c){c.sent=S.sent;if(c.status==='draft'&&S.sent)c.status='sent'}render();drawCases()});
 $('#markSent').addEventListener('click',e=>{const m=msgOf(e.target);if(!S.sent){S.sent=iso(today());$('#sent').value=S.sent}
@@ -955,18 +967,21 @@ const ST=[['draft','Not sent yet'],['sent','Sent, waiting'],['replied','Reply re
 let loading=false,rmArmed=null;
 function curCase(){return store.cases.find(c=>c.id===store.cur)||null}
 function caseName(c){if(c.org==='other')return(c.custom&&c.custom.n||'').trim()||(c.moved?'Your earlier case':'Another company');const o=LIB.find(x=>x.id===c.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):c.org}
-function curLabel(){const o=LIB.find(x=>x.id===S.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):($('#cName').value.trim()||'this company')}
+function curLabel(){const o=!S.none&&LIB.find(x=>x.id===S.org);return o?orgLabel(o).replace(/\s*\(.*\)$/,''):($('#cName').value.trim()||'this company')}
 const defAsks=()=>ASKS.filter(a=>a[3]).map(a=>a[0]);
+// Library entries can switch default questions off with "noAsk". Only ever applied to a new, unsaved letter, never to a saved case.
+const offAsks=()=>{const o=LIB.find(x=>x.id===S.org);return o&&Array.isArray(o.noAsk)?o.noAsk:[]};
+function draftAsks(){const s=new Set(defAsks());if($('#never').checked){s.add('source');['transfer','flag','acc','retain','min'].forEach(k=>s.delete(k))}else if($('#former').checked){s.add('retain');s.add('min');s.delete('transfer');s.delete('flag')}offAsks().forEach(k=>s.delete(k));return s}
 function persistCase(){if(loading)return;const c=curCase();if(!c)return;
   Object.assign(c,{org:S.org,custom:{n:$('#cName').value,e:$('#cEmail').value,r:$('#cRef').value,d:$('#cDate').value,t:$('#cTitle').value},leaked:[...S.leaked],asks:[...S.asks],kind:S.kind,n:$('#yName').value,ref:$('#yRef').value,acc:$('#yAcc').value,f:$('#former').checked,nv:$('#never').checked,c:$('#yClosed').value,reply:$('#reply').value,dec:S.dec});
   if(c.org!=='other'||c.custom.n.trim())c.unknown=0;save()}
-function openCase(id){const c=store.cases.find(x=>x.id===id);if(!c)return;loading=true;
+function openCase(id){const c=store.cases.find(x=>x.id===id);if(!c)return;S.none=false;loading=true;
   const cu=c.custom||{};$('#cName').value=cu.n||'';$('#cEmail').value=cu.e||'';$('#cRef').value=cu.r||'';$('#cDate').value=cu.d||'';$('#cTitle').value=cu.t||'';
   $('#yName').value=c.n||(store.me&&store.me.n)||'';$('#yRef').value=c.ref||'';$('#yAcc').value=c.acc||'';$('#former').checked=!!c.f;$('#never').checked=!!c.nv;$('#yClosed').value=c.c||'';$('#closedWrap').classList.toggle('hide',!c.f);
   S.sent=c.sent||iso(today());$('#sent').value=S.sent;$('#reply').value=c.reply||'';S.dec=c.dec||null;setKind(c.kind||'first');$('#found').textContent='';
   setOrg(c.org,true);const o=LIB.find(x=>x.id===c.org);S.leaked=new Set(c.leaked||(o?o.leaked:[]));S.asks=new Set(c.asks||defAsks());
   store.cur=id;loading=false;drawLeaks();drawAsks();drawDec();render();drawCases()}
-function newDraft(k){loading=true;store.cur=null;save();
+function newDraft(k){S.none=!k;loading=true;store.cur=null;save();
   ['#cName','#cEmail','#cRef','#cDate','#cTitle','#yRef','#yAcc','#yClosed','#reply','#pasteText'].forEach(s=>$(s).value='');$('#found').textContent='';
   $('#yName').value=store.me&&store.me.n||'';$('#former').checked=false;$('#never').checked=false;$('#closedWrap').classList.add('hide');
   S.sent=iso(today());$('#sent').value=S.sent;S.dec=null;setKind('first');S.asks=new Set(defAsks());
@@ -982,10 +997,10 @@ function caseLine(c){if(c.unknown)return'Which company was this? Open it and pic
   return'Sent '+nice(parse(c.sent))+'. Reply due '+nice(u.d)+(u.left>0?`, ${u.left} day${u.left===1?'':'s'} left.`:u.left===0?', today.':`, overdue by ${-u.left} day${u.left===-1?'':'s'}.`)}
 function drawCases(){const el=$('#cases'),cs=store.cases,c=curCase();
   const dc=$('#decCase');$('#decCaseWrap').classList.toggle('hide',!cs.length);if(cs.length){dc.innerHTML=cs.map(x=>`<option value="${esc(x.id)}">${esc(caseName(x))}</option>`).join('')+(c?'':'<option value="">Current letter, not saved</option>');dc.value=c?c.id:''}
-  if(!cs.length){el.innerHTML=`<div class="cbar"><div><b>My cases</b><span>In more than one breach? Save each company as a case and track every deadline in one place.</span></div><button class="btn" type="button" data-ca="add">Add ${esc(curLabel())} to My cases</button></div>`;return}
+  if(!cs.length){el.innerHTML=`<div class="cbar"><div><b>My cases</b><span>In more than one breach? Save each company as a case and track every deadline in one place.</span></div>${S.none?'':`<button class="btn" type="button" data-ca="add">Add ${esc(curLabel())} to My cases</button>`}</div>`;return}
   const note=store.note===1?`<div class="newnote"><span><b>New: My cases.</b> Your earlier case is saved here and nothing was lost. Add the date you sent it to get your deadline back.</span><button class="btn" type="button" data-ca="note">Got it</button></div>`:'';
   const card=x=>{const u=due(x),late=u&&u.left<0&&['sent','chased'].includes(x.status),st=ST.find(s=>s[0]===x.status)||ST[0];return`<button type="button" class="card" data-open="${esc(x.id)}" aria-current="${x.id===store.cur}"><b><span>${esc(caseName(x))}</span><span class="st ${late?'late':esc(st[0])}">${late?'Overdue':esc(st[1])}</span></b><small>${esc(caseLine(x))}</small></button>`};
-  const draft=c?'':`<div class="card new" aria-current="true"><b><span>${esc(curLabel())}</span><span class="st">Not saved</span></b><small>This letter isn't in My cases yet.</small><div class="row" style="margin-top:4px"><button class="btn pri" type="button" data-ca="add">Add to My cases</button></div></div>`;
+  const draft=c?'':S.none?`<div class="card new" aria-current="true"><b><span>New case</span><span class="st">Not saved</span></b><small>Pick the company in step 1.</small></div>`:`<div class="card new" aria-current="true"><b><span>${esc(curLabel())}</span><span class="st">Not saved</span></b><small>This letter isn't in My cases yet.</small><div class="row" style="margin-top:4px"><button class="btn pri" type="button" data-ca="add">Add to My cases</button></div></div>`;
   const ctl=c?`<div class="cctl"><label class="note" style="margin:0" for="cStatus">Status</label><select id="cStatus">${ST.map(s=>`<option value="${s[0]}"${s[0]===c.status?' selected':''}>${s[1]}</option>`).join('')}</select><button class="btn" type="button" data-ca="rm">${rmArmed===c.id?'Tap again to remove':'Remove case'}</button></div>`:'';
   el.innerHTML=note+`<div class="chead"><h2>My cases <span class="tag">${cs.length}</span></h2><button class="btn" type="button" data-ca="new">+ New case</button></div><div class="clist">${draft}${cs.map(card).join('')}</div>`+ctl}
 $('#cases').addEventListener('click',e=>{const o=e.target.closest('[data-open]'),a=e.target.closest('[data-ca]');
@@ -1003,10 +1018,13 @@ if(store.sw){$('#sName').value=store.sw.n||'';$('#sAddr').value=store.sw.a||'';$
 $('#sent').value=S.sent;$('#lgDate').value=iso(today());
 function route(){const h=location.hash.slice(1);if(['respond','decoder','sweep','prevent','casefile','privacy','install'].includes(h))show(h);
   else if(h==='cases'){if(S.view!=='respond')show('respond');$('#cases').scrollIntoView()}
-  else if(h==='other'||LIB.some(o=>o.id===h)){const c=curCase();if(!(c?c.org===h:S.org===h))pickOrg(h);show('respond')}}
+  else if(h==='other'||LIB.some(o=>o.id===h)){const c=curCase();if(!(c?c.org===h:S.org===h&&!S.none))pickOrg(h);show('respond')}}
 addEventListener('hashchange',route);
 loading=true;drawAsks();setOrg(S.org);loading=false;if(curCase())openCase(store.cur);else{store.cur=null;drawCases()}route();
-fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});LIB.sort((x,y)=>(y.date||'').localeCompare(x.date||''));const c=curCase();if(c){if(!c.leaked&&LIB.some(x=>x.id===c.org))openCase(c.id)}drawOrgs();render();drawCases();route()}).catch(()=>{});
+function drawCovers(){const el=$('#covers');if(!el)return;const L=LIB.filter(x=>!x.hidden),top=L.slice(0,4),more=L.length-top.length;
+  el.innerHTML='Ready for '+top.map(x=>`<a href="#${esc(x.id)}">${esc(x.short||orgLabel(x))}</a>`).join(', ')+(more>0?` and ${more} more breaches`:'')+', or any other UK or EU company.'}
+drawCovers();
+fetch('breaches.json').then(r=>r.ok?r.json():[]).then(list=>{if(!Array.isArray(list))return;list.forEach(b=>{if(b&&b.id&&!b.hidden&&!LIB.some(x=>x.id===b.id))LIB.push(b)});LIB.sort((x,y)=>(y.date||'').localeCompare(x.date||''));drawCovers();const c=curCase();if(c){if(!c.leaked&&LIB.some(x=>x.id===c.org))openCase(c.id)}drawOrgs();render();drawCases();route()}).catch(()=>{});
 try{if('serviceWorker'in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
