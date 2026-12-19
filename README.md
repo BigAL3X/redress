@@ -16,8 +16,11 @@ Optional `noAsk` switches questions off by default for new letters to that compa
 Get the privacy email from the company's privacy policy or ICO register entry: https://ico.org.uk/ESDWebPages/Search
 The `example-breach-template` entry at the end is hidden and shows every field.
 
+## Code
+`index.html` is markup only, `styles.css` holds all the CSS and `app.js` all the code. There is still no build step. The Content Security Policy allows scripts and styles from the site itself only, so never add inline `<script>` or `<style>` blocks, `style="..."` or `onclick="..."` attributes, or `el.style` changes. Use a class in `styles.css` instead. Company names never go in the page title.
+
 ## Updating
-Bump `VERSION` in `sw.js` on every deploy so installed copies refresh.
+Bump `VERSION` in `sw.js` on every deploy so installed copies refresh, and add any new file to `CORE` in `sw.js`.
 
 ## Links
 Deep links open a preset view: `#hargreaves-lansdown`, `#other`, `#cases`, `#decoder`, `#sweep`, `#casefile`, `#privacy`, `#install`, or any library `id` such as `#eve-online`.
