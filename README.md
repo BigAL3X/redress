@@ -10,6 +10,8 @@ Each Monday the "Redress breach watch" scheduled task sends ready-made entries. 
 
 Data type keys for `leaked`: name, dob, ni, nat, natid, health, contact, address, balances, booking, bank, id, pw, handle.
 
+Optional `sector` says what kind of firm it is, so the companion site Price of Me can match breaches to the kinds of firm people tick. Use one of: crypto, bank, investment, payments, mobile, energy, car, airline, travel, gambling, letting, employer, health, age, public, insurance, gym, retail, online. Redress itself ignores it.
+
 Optional `noAsk` switches questions off by default for new letters to that company, for example `"noAsk": ["transfer"]` for firms that hold no money. Saved cases are never changed.
 Get the privacy email from the company's privacy policy or ICO register entry: https://ico.org.uk/ESDWebPages/Search
 The `example-breach-template` entry at the end is hidden and shows every field.
